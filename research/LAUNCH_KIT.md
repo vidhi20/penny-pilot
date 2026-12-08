@@ -19,7 +19,7 @@ So I built Penny Pilot 💰, a private AI budget co-pilot, and approached it lik
 • A Claude skill that turns bank CSVs into a plain-English check-in
 
 🔒 Security first: the live demo uses made-up data on purpose, so no real finances are ever on display. No bank login, no server, no analytics; the browser itself blocks any upload.
-🛡️ The Claude skill runs offline, never asks for logins, masks card numbers to the last 4 digits, saves nothing unless asked, and gives no buy/sell advice.
+🛡️ The Claude skill analyzes offline, never asks for logins, masks card numbers to the last 4 digits, and gives no buy/sell advice. Optional bank sync is read-only via Plaid, with keys locked in your Mac's Keychain, plus automatic weekly alerts and monthly reports.
 
 🧪 Try the demo (60 sec):
 1. Open https://vidhi20.github.io/penny-pilot/

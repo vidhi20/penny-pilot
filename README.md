@@ -33,7 +33,7 @@ I reviewed the main competitors (Monarch, YNAB, Copilot, Rocket Money, Empower, 
 | **AI as a coach, not a gatekeeper** | Explanations help more than charts | Claude skill turns CSVs into a plain-English check-in |
 
 ### 4. What I chose *not* to build (and why)
-- Live bank connections: highest friction and risk; CSV import covers the need for v1.
+- Live bank connections in the web demo: highest friction and risk; CSV import covers v1. (Added later as an opt-in, read-only Plaid sync in the skill, with keys in the Keychain.)
 - Investment recommendations: regulatory risk and not the job to be done. Tracking only.
 - Gamification and streaks: easy to over-nag; revisit after testing.
 
@@ -50,7 +50,7 @@ Privacy-preserving measurement is an open design question: the demo has no analy
 Data stored only in the browser can be lost (mitigation: export; later encrypted sync). Category guesses will be wrong sometimes (mitigation: correction learning). CSV formats vary (mitigation: auto-detect, expand tests).
 
 ### 7. Roadmap
-Now: demo + skill. Next: receipt OCR on-device, PWA with local notifications, learned categories. Later: encrypted sync, opt-in read-only bank connection, shared households.
+Now: demo + skill + opt-in read-only bank sync with weekly/monthly reports. Next: receipt OCR on-device, PWA with local notifications, learned categories. Later: encrypted sync, shared households.
 
 ## What's in this repo
 | Path | What it is |
@@ -96,6 +96,29 @@ The public demo runs on **made-up data on purpose**, so nobody's real finances a
 - **Read the code:** it's one open-source file ([`docs/index.html`](docs/index.html)) with no third-party scripts.
 - Note: data you add is kept in your browser's local storage on that device. Use a private window, or press **Erase everything**, on a shared computer.
 
+## Connect your banks automatically (optional, read-only via Plaid)
+Want it hands-free? Link your banks once and get a **weekly check-in every Monday** and a **monthly report on the 1st** as Mac notifications, plus answers anytime: *"How much have I spent this year, and where?"*, *"Exactly how much do I need to cut to stay under $1,500?"*
+
+```bash
+cd skill/budget-coach/scripts
+python3 pennypilot.py setup --env production --limit 1500   # paste your Plaid keys (hidden input, saved to macOS Keychain)
+python3 pennypilot.py connect                               # sign in on Plaid's page; repeat for each bank
+python3 pennypilot.py schedule                              # weekly + monthly reports, automatically
+python3 pennypilot.py report --period year                  # anytime: year to date
+python3 pennypilot.py report --period plan                  # anytime: exact cuts to stay in your limit
+```
+You need a free Plaid account ([dashboard.plaid.com](https://dashboard.plaid.com), Trial plan: real banks, up to 10 logins). Try it first with fake data: `setup --env sandbox` then `connect --sandbox-auto`.
+
+**How it stays safe**
+- You sign in on **Plaid's own window**. Penny Pilot never sees your bank username or password.
+- **Read-only:** the only Plaid product requested is `transactions`. No payments, no transfers.
+- Plaid keys and bank tokens are stored in the **macOS Keychain**, never in files or git.
+- Data lives in `~/PennyPilot` with owner-only permissions, outside this repo. Card numbers are masked; pending charges, transfers, card payments and income are left out so nothing is double counted.
+- The connect page runs on `127.0.0.1` only, with a one-time secret, and shuts down after use.
+- The analysis is offline; the only network calls go to Plaid's API.
+- Disconnect anytime: `python3 pennypilot.py disconnect "Bank name" --delete-data` (revokes the token at Plaid too). `schedule --remove` stops the automatic reports.
+- Trade-off to know: with bank sync on, Plaid (and your bank) can see your transactions. Prefer zero third parties? Use CSV files instead.
+
 ## Run locally
 ```bash
 python3 -m http.server 8000 --directory docs
@@ -114,7 +137,7 @@ Settings → Pages → Source: *Deploy from a branch* → `main` / `/docs`.
 ## Roadmap
 Next big step: turn the demo into a proper website and installable mobile app, with feature ideas driven by user feedback. Suggest one by opening an issue.
 
-On-device receipt OCR · encrypted multi-device sync · opt-in read-only bank connection · learned categorization · shared households · installable PWA.
+On-device receipt OCR · encrypted multi-device sync · learned categorization · shared households · installable PWA.
 
 ## Disclaimer
 Informational only. Not financial or investment advice.

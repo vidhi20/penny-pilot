@@ -3,3 +3,5 @@
 *.local.csv
 my-data/
 .env
+__pycache__/
+PennyPilot/

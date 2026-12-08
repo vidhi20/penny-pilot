@@ -18,6 +18,13 @@ Goal: anyone can open the live demo link and see nothing about the author or any
 - [ ] GitHub profile email set to private; repo has no secrets (`git log -p | grep -i -E "key|token|secret"`)
 - [ ] README states the demo is fictional
 
+## Optional bank sync (Plaid)
+- Read-only `transactions` product only; credentials are entered on Plaid's page, never in Penny Pilot.
+- Plaid client keys and per-bank access tokens live in the macOS Keychain (encrypted at rest, tied to the user's login).
+- Synced data is stored in `~/PennyPilot` (folder 0700, files 0600), outside the git repo; card/account digits are masked.
+- Local connect server binds to 127.0.0.1, requires a 192-bit one-time state value, and exits after one success or 15 minutes.
+- Limits: Plaid and the bank see the transactions; the Keychain entry is passed to `security` as an argument when saved (briefly visible to local processes of the same user); scheduled jobs run as the user. Disconnect revokes the token at Plaid.
+
 ## Threat model & honest limits
 - Browser `localStorage` is not encrypted. Anyone with access to the device/profile can read it. Roadmap: optional passphrase encryption (Web Crypto).
 - Receipt photos stored locally may include card digits; users should avoid photographing full card numbers.
