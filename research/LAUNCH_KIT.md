@@ -22,6 +22,14 @@ So I built Penny Pilot ✈️, a private AI budget co-pilot, and approached it l
 
 🔒 Privacy by design: no bank login, no server, no analytics. The browser itself blocks any upload, and the demo runs on made-up data.
 
+🛡️ The Claude skill is built to be safe too:
+• Works only on files you export. It never asks for bank logins or card numbers
+• Runs offline: no network, no hidden uploads
+• Masks account and card numbers to the last 4 digits
+• Saves nothing unless you ask
+• Treats bank text as data, not instructions (prompt-injection aware)
+• Tracks investments for information only, never gives buy/sell advice
+
 🧪 Try it in 60 seconds:
 1. Open the live demo: https://vidhi20.github.io/penny-pilot/
 2. Drag "Pretend today is" to watch the alerts change

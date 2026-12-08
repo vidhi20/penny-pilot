@@ -77,6 +77,8 @@ In the demo, drag the **"Pretend today is"** slider to watch alerts change throu
 ## Privacy
 No bank logins. No server. No analytics. The page ships with `connect-src 'none'` so the browser itself blocks any upload. See [PRIVACY.md](research/PRIVACY.md).
 
+**Claude skill security:** works only on exported files (never bank logins); the analyzer is stdlib-only with no network, shell or file-writing code; card/account numbers are masked to the last 4 digits; nothing is stored unless you ask; CSV text is treated as data, not instructions; no investment advice. Details in [SKILL.md](skill/budget-coach/SKILL.md#security-model).
+
 ## Run locally
 ```bash
 python3 -m http.server 8000 --directory docs
