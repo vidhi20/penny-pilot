@@ -1,0 +1,5 @@
+.DS_Store
+.claude/
+*.local.csv
+my-data/
+.env

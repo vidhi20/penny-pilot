@@ -1,0 +1,96 @@
+# Leftover — spend less than your limit, keep the rest
+
+A private, local-first budget coach: one place for spending, receipts and investments, with timely heads-ups when you near your monthly limit and plain-English tips to save what you don't spend.
+
+**Live demo:** _add your GitHub Pages link here after publishing_ (uses 100% made-up data)
+
+## The problem
+Money is spread across bank, card and investment accounts, so it's slow to see where it's going, which categories are growing, and whether you'll stay under a limit (say $1,500/month) and have something left to save.
+
+## Product case study (written as the AI PM who built it)
+
+**Role:** AI Product Manager — owned discovery, strategy, scope, UX, and the build (with Claude as the engineering partner).
+
+### 1. Who it's for and the job to be done
+*"When my money is spread over several accounts, help me know in 10 seconds whether I'm on track for my monthly limit, and what I can save, so I stop checking five apps."*
+Primary user: a young professional or student with a fixed monthly spending limit (e.g. $1,500) who wants to save what's left.
+
+### 2. Discovery
+I reviewed the main competitors (Monarch, YNAB, Copilot, Rocket Money, Empower, Actual Budget) and user complaints. Findings in [MARKET_RESEARCH.md](research/MARKET_RESEARCH.md). The gaps that mattered: price creep, setup complexity, bank-link fragility, fear of handing over bank credentials, nagging alerts, and investing tracked separately.
+*Caveat:* research is secondary (reviews, forums), so the next step is 5–10 user interviews.
+
+### 3. Strategy: win on trust and clarity, not feature count
+| Bet | Why | How |
+|---|---|---|
+| **Privacy by design** | Trust is the #1 barrier to starting | No server, no bank login; the browser blocks uploads (CSP) |
+| **One answer, not a dashboard** | Complexity drives churn | "You can spend $X today" |
+| **Calm, useful alerts** | Nagging causes uninstalls | Pace-based, dollar-sized fixes, calm mode |
+| **Leftover-first** | The user goal is saving, not logging | Projected leftover and goal ETA on home |
+| **AI as a coach, not a gatekeeper** | Explanations help more than charts | Claude skill turns CSVs into a plain-English check-in |
+
+### 4. What I chose *not* to build (and why)
+- Live bank connections: highest friction and risk; CSV import covers the need for v1.
+- Investment recommendations: regulatory risk and not the job to be done. Tracking only.
+- Gamification and streaks: easy to over-nag; revisit after testing.
+
+### 5. Success metrics (targets to validate, not results)
+| Metric | Hypothesis / target |
+|---|---|
+| Activation | ≥60% of new users reach their first "spend today" number within 5 minutes (import or demo) |
+| Retention | ≥40% weekly return in the first month |
+| Alert quality | <10% of alerts dismissed as unhelpful; calm mode adoption tracked |
+| Outcome | Median user stays under limit in ≥2 of the first 3 months |
+Privacy-preserving measurement is an open design question: the demo has no analytics by design, so v2 would use opt-in, aggregate-only telemetry or interviews.
+
+### 6. Risks
+Data stored only in the browser can be lost (mitigation: export; later encrypted sync). Category guesses will be wrong sometimes (mitigation: correction learning). CSV formats vary (mitigation: auto-detect, expand tests).
+
+### 7. Roadmap
+Now: demo + skill. Next: receipt OCR on-device, PWA with local notifications, learned categories. Later: encrypted sync, opt-in read-only bank connection, shared households.
+
+## What's in this repo
+| Path | What it is |
+|---|---|
+| [`docs/`](docs/index.html) | The live demo: a single-file web app (no build, no dependencies) |
+| [`skill/budget-coach/`](skill/budget-coach/SKILL.md) | A Claude skill + offline analyzer that gives the same coaching from your own CSV exports |
+| [`research/MARKET_RESEARCH.md`](research/MARKET_RESEARCH.md) | Competitors, customer complaints, and what makes Leftover different |
+| [`research/PRIVACY.md`](research/PRIVACY.md) | How the demo keeps everyone's data private |
+
+## Features
+- **"You can spend $X today"** and a live month ring (limit, spent, days left)
+- **Smart forecast**: bills at real amounts + variable pace → projected month-end and the date you'd cross your limit
+- **Timely, calm alerts** (50% / 80% / 100%, pace, category spikes) + optional browser notifications, with calm mode
+- **Where it's adding up**: categories vs last month, top places, recurring charges
+- **All accounts + investments** in one view: net worth, gains/losses, today's change
+- **Receipts** (photo stays on your device), with prompts for big purchases lacking one
+- **Weekly & monthly summaries** you can copy, and a **"try a cut"** savings simulator
+- **Import any bank CSV** (auto-detects columns and sign), export or erase in one click
+- **Hide amounts** for screen sharing · responsive · dark mode · keyboard accessible
+
+In the demo, drag the **"Pretend today is"** slider to watch alerts change through the month.
+
+## Privacy
+No bank logins. No server. No analytics. The page ships with `connect-src 'none'` so the browser itself blocks any upload. See [PRIVACY.md](research/PRIVACY.md).
+
+## Run locally
+```bash
+python3 -m http.server 8000 --directory docs
+# open http://localhost:8000
+```
+
+## Use the skill
+Copy `skill/budget-coach/` into your Claude skills folder, then ask: *"Here are my CSV exports. Am I on track for my $1,500 limit?"* Try the analyzer directly:
+```bash
+python3 skill/budget-coach/scripts/analyze.py skill/budget-coach/sample/sample.csv --limit 1500
+```
+
+## Deploy (GitHub Pages)
+Settings → Pages → Source: *Deploy from a branch* → `main` / `/docs`.
+
+## Roadmap
+On-device receipt OCR · encrypted multi-device sync · opt-in read-only bank connection · learned categorization · shared households · installable PWA.
+
+## Disclaimer
+Informational only. Not financial or investment advice.
+
+MIT License
