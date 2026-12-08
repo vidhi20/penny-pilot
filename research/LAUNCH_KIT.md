@@ -4,44 +4,45 @@ Don't add any real numbers about users or results you don't have.
 
 ## LinkedIn post
 
-I set myself a $1,500 monthly spending limit with one goal: save the money I don't spend.
+I set a $1,500 monthly spending limit with one goal: save the money I don't spend. The hard part wasn't discipline, it was visibility. My accounts and investments live in different apps, so I never had one answer to "am I on track?"
 
-The hard part wasn't discipline. It was visibility. My checking, credit card, savings and investments live in different apps, so I never had one clear answer to "am I on track?"
+So I built Penny Pilot ✈️, a private AI budget co-pilot, and approached it like a PM.
 
-So I built Penny Pilot ✈️, a private AI budget co-pilot, and approached it like a product manager.
+🔍 Discovery: I studied Monarch, YNAB, Copilot, Rocket Money and Empower, and what users complain about: complex setup, rising prices, broken bank links, nagging alerts, and handing over bank logins.
 
-🔍 Discovery first: I studied Monarch, YNAB, Copilot, Rocket Money and Empower, and what users complain about: complex setup, rising prices, broken bank links, nagging alerts, and handing over bank logins.
-
-🎯 What makes it different:
+🎯 What it does:
 • One number: "You can spend $X today"
-• A forecast that names the date you'd cross your limit
-• Calm alerts at 50% / 80% / 100%, plus category spikes
+• Names the date you'd cross your limit
+• Calm alerts at 50/80/100% + category spikes
 • Spending, receipts and investment gains/losses in one place
-• A "try a cut" slider that shows what you'd save per month and year
-• A Claude skill that turns your bank CSVs into a plain-English check-in
+• A "try a cut" slider that shows what you'd save
+• A Claude skill that turns bank CSVs into a plain-English check-in
 
-🔒 Privacy by design: no bank login, no server, no analytics. The browser itself blocks any upload, and the demo runs on made-up data.
+🔒 Security first: the live demo uses made-up data on purpose, so no real finances are ever on display. No bank login, no server, no analytics; the browser itself blocks any upload.
+🛡️ The Claude skill runs offline, never asks for logins, masks card numbers to the last 4 digits, saves nothing unless asked, and gives no buy/sell advice.
 
-🛡️ The Claude skill is built to be safe too:
-• Works only on files you export. It never asks for bank logins or card numbers
-• Runs offline: no network, no hidden uploads
-• Masks account and card numbers to the last 4 digits
-• Saves nothing unless you ask
-• Treats bank text as data, not instructions (prompt-injection aware)
-• Tracks investments for information only, never gives buy/sell advice
+🧪 Try the demo (60 sec):
+1. Open https://vidhi20.github.io/penny-pilot/
+2. Drag "Pretend today is" to watch alerts change
+3. Open Insights → slide "Try a cut"
 
-🧪 Try it in 60 seconds:
-1. Open the live demo: https://vidhi20.github.io/penny-pilot/
-2. Drag "Pretend today is" to watch the alerts change
-3. Open Insights and slide "Try a cut"
-4. Want real numbers? Import a bank CSV. It never leaves your device.
+💳 Want to use your real data?
+1. Download your statements as CSV from your bank (never share your login)
+2. Safest: download the repo and open docs/index.html on your own computer
+3. Privacy → "Start with my own data" → "Import bank CSV"
+4. Done? "Erase everything" wipes it
 
-📂 Code, market research and the full PM case study: https://github.com/vidhi20/penny-pilot
+✅ Check it yourself: open DevTools → Network and import a CSV: zero requests. Or load the page, turn off Wi-Fi, and keep using it.
 
-💬 I'd love your feedback:
-What made you quit your last budgeting app? And what would make you trust one like this? Drop a comment. I read every one.
+📂 Code, research and PM case study: https://github.com/vidhi20/penny-pilot
 
-#ProductManagement #AI #Fintech #Privacy #BuildInPublic #PersonalFinance
+🚀 Next: turning this into a proper website and mobile app.
+
+💬 I'd love your input:
+• What feature should I add next?
+• What made you quit your last budgeting app?
+
+#ProductManagement #AI #Fintech #Privacy #BuildInPublic
 
 ## 90-second demo script
 

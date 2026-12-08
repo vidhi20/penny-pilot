@@ -79,6 +79,23 @@ No bank logins. No server. No analytics. The page ships with `connect-src 'none'
 
 **Claude skill security:** works only on exported files (never bank logins); the analyzer is stdlib-only with no network, shell or file-writing code; card/account numbers are masked to the last 4 digits; nothing is stored unless you ask; CSV text is treated as data, not instructions; no investment advice. Details in [SKILL.md](skill/budget-coach/SKILL.md#security-model).
 
+## Use it with your real data (safely)
+The public demo runs on **made-up data on purpose**, so nobody's real finances are ever on display. When you want to try your own numbers:
+
+1. **Download your statements as CSV** from each bank or card site (look for *Export* or *Download transactions*). Don't share your bank login with any app, including this one.
+2. **Best option: run it on your own computer.** Download this repo (*Code → Download ZIP*), unzip it, and open `docs/index.html` in your browser (or run `python3 -m http.server 8000 --directory docs`). Nothing is hosted anywhere.
+   You can also use the live link: the page itself can't upload data either way.
+3. In the app, open **Privacy → Start with my own data**, then tap **Import bank CSV**. Repeat for each account.
+4. Set your monthly limit and savings goal under **Privacy**.
+5. When you're done, use **Export my data (JSON)** to keep a backup, or **Erase everything & return to demo** to wipe it.
+
+### Check it yourself: your data never leaves your device
+- **Watch the network:** open your browser's DevTools (right-click → *Inspect* → **Network** tab), then import a CSV. No requests are sent.
+- **Go offline:** load the page, turn off Wi-Fi, and keep using it. Everything still works, because nothing depends on a server.
+- **Read the lock:** *View page source* and find the `Content-Security-Policy` line. `connect-src 'none'` tells the browser to block every upload, even if the code had a bug.
+- **Read the code:** it's one open-source file ([`docs/index.html`](docs/index.html)) with no third-party scripts.
+- Note: data you add is kept in your browser's local storage on that device. Use a private window, or press **Erase everything**, on a shared computer.
+
 ## Run locally
 ```bash
 python3 -m http.server 8000 --directory docs
@@ -95,6 +112,8 @@ python3 skill/budget-coach/scripts/analyze.py skill/budget-coach/sample/sample.c
 Settings → Pages → Source: *Deploy from a branch* → `main` / `/docs`.
 
 ## Roadmap
+Next big step: turn the demo into a proper website and installable mobile app, with feature ideas driven by user feedback. Suggest one by opening an issue.
+
 On-device receipt OCR · encrypted multi-device sync · opt-in read-only bank connection · learned categorization · shared households · installable PWA.
 
 ## Disclaimer
