@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Leftover budget analyzer. Offline, stdlib only. Reads bank CSV exports, prints JSON.
+"""Penny Pilot budget analyzer. Offline, stdlib only. Reads bank CSV exports, prints JSON.
 
 Usage: python3 analyze.py FILE.csv [FILE2.csv ...] [--limit 1500] [--as-of YYYY-MM-DD]
 

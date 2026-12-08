@@ -33,7 +33,7 @@ Rated by how well-supported the claim is (A = multiple independent sources, B = 
 
 **Evidence caveats:** many "best apps" pages are affiliate content. User-complaint evidence came from App Store reviews and Product Hunt/DEV posts, not controlled studies. Validate with 5–10 user interviews before big bets.
 
-## 4. Where Leftover can stand apart
+## 4. Where Penny Pilot can stand apart
 
 | # | Differentiator | Addresses | In the demo |
 |---|---|---|---|

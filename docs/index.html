@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Privacy guarantee enforced by the browser: connect-src 'none' means this page CANNOT send data anywhere. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Leftover — spend less than your limit, keep the rest</title>
+<title>Penny Pilot — spend less than your limit, keep the rest</title>
 <meta name="description" content="A private, local-first budget coach. Track spending, receipts and investments in one place. Demo uses only made-up data.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M9 17l5 5 9-12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -104,7 +104,7 @@ svg text{fill:var(--mute);font-size:11px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-11"/></svg></i>Leftover</div>
+  <div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></i>Penny Pilot</div>
   <span class="sp"></span>
   <span class="pill" title="Everything stays in your browser. This page cannot make network requests.">🔒 <span id="lockTxt">Private</span></span>
   <button class="pill" id="blurBtn" aria-pressed="false" title="Hide all amounts (handy for screenshots and screen sharing)">👁 Hide amounts</button>
@@ -379,7 +379,7 @@ function render(){
 function maybeNotify(){
   if(!S.notif||!('Notification'in window)||Notification.permission!=='granted')return;
   const a=alerts(stats()).find(x=>x.l==='bad'||x.l==='warn');if(!a||a.k===S.lastN)return;S.lastN=a.k;
-  try{new Notification('Leftover',{body:a.t.replace(/<[^>]+>/g,'')})}catch(e){}}
+  try{new Notification('Penny Pilot',{body:a.t.replace(/<[^>]+>/g,'')})}catch(e){}}
 
 /* ============ events ============ */
 document.addEventListener('click',e=>{
@@ -394,7 +394,7 @@ document.addEventListener('click',e=>{
   else if(a==='copy7'||a==='copy30'){const txt=summaryText(a==='copy7'?7:30,a==='copy7'?'Weekly':'Monthly');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Summary copied'),()=>toast('Copy blocked by browser'))}
   else if(a==='startmine'){if(confirm('Clear the demo and start your own private space?')){Object.assign(S,{mode:'mine',txns:[],accounts:[],holdings:[],settings:{limit:1500,goal:5000,calm:false},tab:'home'});save();render()}}
   else if(a==='wipe'){if(confirm('Erase all of your data from this browser? This cannot be undone.')){try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,{mode:'demo',...demoState(),tab:'home'});render();toast('All data erased')}}
-  else if(a==='export'){const b=new Blob([JSON.stringify({txns:S.txns.map(({img,...r})=>r),accounts:S.accounts,holdings:S.holdings,settings:S.settings},null,2)],{type:'application/json'});const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='leftover-export.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+  else if(a==='export'){const b=new Blob([JSON.stringify({txns:S.txns.map(({img,...r})=>r),accounts:S.accounts,holdings:S.holdings,settings:S.settings},null,2)],{type:'application/json'});const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='penny-pilot-export.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));

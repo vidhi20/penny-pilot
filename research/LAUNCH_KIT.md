@@ -10,7 +10,7 @@ The hard part wasn't the discipline. It was seeing everything. Checking accounts
 
 So I did a PM's first step: I researched what's out there before building. Common complaints about budgeting apps include rising subscription prices, complicated setup, broken bank connections, nagging alerts, and not wanting to hand over bank logins to a third party. Investing is often tracked somewhere else entirely.
 
-That shaped what I built. Leftover is a private budgeting coach:
+That shaped what I built. Penny Pilot is a private budgeting co-pilot:
 
 • One number: "You can spend $X today"
 • A forecast that names the date you'd cross your limit
@@ -23,8 +23,8 @@ On privacy: no bank login, no server, no analytics. The page is locked so the br
 
 Things I deliberately didn't build: live bank connections and investment recommendations. They add risk and friction and aren't the job to be done.
 
-Try it (drag the date slider to watch alerts change): https://vidhi20.github.io/leftover-budget-coach/
-Code, research and PM write-up: https://github.com/vidhi20/leftover-budget-coach
+Try it (drag the date slider to watch alerts change): https://vidhi20.github.io/penny-pilot/
+Code, research and PM write-up: https://github.com/vidhi20/penny-pilot
 
 I'd love feedback from anyone who's tried to stick to a budget. What made you quit your last app?
 
