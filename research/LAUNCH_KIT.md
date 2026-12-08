@@ -11,27 +11,30 @@ So I built Penny Pilot 💰, a private AI budget co-pilot, and approached it lik
 🎯 What it does:
 • One number: "You can spend $X today"
 • Names the date you'd cross your limit, and the exact amount to cut to stay inside it
+• 📊 Clear charts: spending by category, day by day this week, and 6 months vs your limit
 • Weekly alerts + monthly reports, year-to-date totals and where you can save
-• 🔁 Every autopay & subscription, on which card or account, with price rises, things billed twice, and anything that charges you after you cancelled
-• One-tap official cancel pages, so you never search and land on a scam site
+• 🔁 Every autopay & subscription, on which card or account, with price rises, double billing, and charges after you cancelled
+• One-tap official cancel pages, so you never land on a scam site
 • Spending, receipts and investment gains/losses in one place
+• ♿ Larger-text mode, screen-reader friendly charts, works on phone and desktop
 
-🧪 Try the live demo. For security it runs on fake data only; no real bank account is connected:
+🧪 Try the live demo:
 https://vidhi20.github.io/penny-pilot/
-Tap "Tour & feedback" and check off each feature.
+For security, the demo runs on fake data only. No real bank account is connected to it, including mine. Tap "Tour & feedback" and try every feature.
 
-🏦 Want your real numbers? Use the free Claude skill on your own Mac and link your own banks, read-only:
-• You sign in on Plaid's own window (used by most banking apps). Penny Pilot never sees your password
+🏦 Want to use it with your real money? Run the free Claude skill on your own computer and link your own banks, read-only:
+• You sign in on Plaid's own window. Penny Pilot never sees your password
 • Read-only: it can't move money, pay or transfer
-• Keys are locked in your Mac's Keychain; data stays in a private folder, never on a server
+• Keys are locked in your Mac's Keychain; your data stays on your computer, never on a server
 • Run "privacy-check" to verify it yourself. Disconnect and delete anytime
 
-📂 Code, setup guide and PM case study: https://github.com/vidhi20/penny-pilot
+📂 Setup guide, code and PM case study: https://github.com/vidhi20/penny-pilot
 
-💬 I'd love your feedback:
-• Which feature was most useful?
+🙏 Please try it, with the demo or your own data, and give me genuine, honest feedback:
+• What confused you or felt slow?
 • Would you link your bank? What would make you trust it more?
-• What should I build next? (A proper website and mobile app are on the way 📱)
+• What should I build next? (A full website and mobile app are on the way 📱)
+Critical feedback helps most. Comment below or open a GitHub issue.
 
 🪙 Spend smart. Save the money.
 

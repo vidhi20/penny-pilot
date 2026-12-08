@@ -73,6 +73,8 @@ Now: demo + skill + opt-in read-only bank sync with weekly/monthly reports. Next
 - **Receipts** (photo stays on your device), with prompts for big purchases lacking one
 - **Weekly & monthly summaries** you can copy, and a **"try a cut"** savings simulator
 - **Import any bank CSV** (auto-detects columns and sign), export or erase in one click
+- **Charts**: category donut, spending per day this week vs your daily budget, last 6 months vs your limit, where your money is, and investment mix. Each chart has a "Show as table" option for screen readers
+- **Accessible and friendly**: first-visit guide, larger-text mode, skip link, page headings announced on tab change, large tap targets, reduced-motion support
 - **Hide amounts** for screen sharing · responsive · dark mode · keyboard accessible
 
 In the demo, drag the **"Pretend today is"** slider to watch alerts change through the month.
