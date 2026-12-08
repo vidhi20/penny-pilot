@@ -11,6 +11,7 @@ Reports
   year            year to date: total, each month vs limit, categories, top places
   plan            exact amount to cut to stay inside the limit + monthly savings opportunities
   monthly-review  the last complete month: total, vs limit, saved, categories, top places
+  subscriptions   every autopay/subscription: card or account, amount, how often, next charge, cancel link
   all (default)   everything above
 
 Nothing is sent anywhere. Account numbers and long digit runs are masked in output.
@@ -302,7 +303,135 @@ def plan(tx, limit, asof, rec, mrep):
     return out
 
 
-def analyze(tx, limit, asof, report="all"):
+# ---------- autopays & subscriptions ----------
+# Official manage/cancel pages only (checked by hand). Never search for cancel links: scam sites copy them.
+CANCEL = [
+    (r"netflix", "Netflix", "https://www.netflix.com/cancelplan"),
+    (r"spotify", "Spotify", "https://www.spotify.com/account/subscription/"),
+    (r"hulu", "Hulu", "https://secure.hulu.com/account"),
+    (r"disney", "Disney+", "https://www.disneyplus.com/account"),
+    (r"amazon prime|prime video|amzn prime|prime membership", "Amazon Prime", "https://www.amazon.com/gp/primecentral"),
+    (r"apple\.com/bill|itunes|apple music|apple tv|icloud", "Apple (App Store, iCloud, Apple Music)", "https://apps.apple.com/account/subscriptions"),
+    (r"youtube", "YouTube Premium", "https://www.youtube.com/paid_memberships"),
+    (r"google one|google storage", "Google One", "https://one.google.com/storage"),
+    (r"google play", "Google Play subscriptions", "https://play.google.com/store/account/subscriptions"),
+    (r"adobe", "Adobe", "https://account.adobe.com/plans"),
+    (r"openai|chatgpt", "ChatGPT", "https://help.openai.com/en/articles/7232927-how-do-i-cancel-my-chatgpt-plus-subscription"),
+    (r"microsoft|xbox|office 365|m365", "Microsoft / Xbox", "https://account.microsoft.com/services"),
+    (r"dropbox", "Dropbox", "https://www.dropbox.com/account/plan"),
+    (r"linkedin", "LinkedIn Premium", "https://www.linkedin.com/premium/manage/"),
+    (r"audible", "Audible", "https://www.audible.com/account/overview"),
+    (r"paramount", "Paramount+", "https://www.paramountplus.com/account/"),
+    (r"peacock", "Peacock", "https://www.peacocktv.com/account"),
+    (r"\bmax\b|hbo", "Max", "https://www.max.com/account"),
+    (r"duolingo", "Duolingo", "https://www.duolingo.com/settings/subscription"),
+    (r"canva", "Canva", "https://www.canva.com/settings/billing-and-teams"),
+    (r"uber one", "Uber One", "https://www.uber.com/us/en/u/uber-one/"),
+    (r"dashpass|doordash", "DoorDash DashPass", "https://www.doordash.com/dashpass/"),
+    (r"instacart", "Instacart+", "https://www.instacart.com/store/account/instacart-plus"),
+    (r"nytimes|new york times", "The New York Times", "https://www.nytimes.com/account"),
+    (r"patreon", "Patreon", "https://www.patreon.com/settings/memberships"),
+    (r"playstation|psn|sony interactive", "PlayStation Plus", "https://store.playstation.com/subscriptions"),
+    (r"grammarly", "Grammarly", "https://account.grammarly.com/subscription"),
+    (r"anthropic|claude\.ai", "Claude", "https://claude.ai/settings/billing"),
+]
+BILL_CATS = {"Utilities", "Rent", "Insurance"}
+FREQ = [("weekly", 5, 9, 7), ("every 2 weeks", 12, 16, 14), ("monthly", 26, 35, 30),
+        ("quarterly", 84, 98, 91), ("yearly", 350, 380, 365)]
+
+
+def norm(m):
+    m = m.lower().split("*")[0]  # "AMZN Prime*AB12" -> "amzn prime"
+    m = re.sub(r"[•#\d]+", " ", m)
+    m = re.sub(r"\b(inc|llc|com|www|pos|ach|debit|purchase|recurring|payment|autopay)\b|[^a-z+& ]", " ", m)
+    return " ".join(m.split()[:3]) or m.strip()
+
+
+def add_months(d, k):
+    y, mo = d.year + (d.month - 1 + k) // 12, (d.month - 1 + k) % 12 + 1
+    return date(y, mo, min(d.day, calendar.monthrange(y, mo)[1]))
+
+
+def cancel_info(merchant):
+    for rx, name, url in CANCEL:
+        if re.search(rx, merchant, re.I):
+            return {"service": name, "url": url}
+    return None
+
+
+def subscriptions(tx, asof, cancelled=None):
+    """Recurring charges (subscriptions and autopay bills), per card/account."""
+    cancelled = cancelled or {}
+    g = defaultdict(list)
+    for t in tx:
+        g[(norm(t["merchant"]), t["account"])].append(t)
+    out = []
+    for (key, acct), v in g.items():
+        v.sort(key=lambda t: t["date"])
+        if len(v) < 2:
+            continue
+        gaps = [(b["date"] - a["date"]).days for a, b in zip(v, v[1:])]
+        med = sorted(gaps)[len(gaps) // 2]
+        f = next((x for x in FREQ if x[1] <= med <= x[2]), None)
+        if not f or (f[3] <= 14 and len(v) < 3):
+            continue
+        amts = [t["amount"] for t in v[-6:]]
+        mean = sum(amts) / len(amts)
+        spread = (max(amts) - min(amts)) / mean if mean else 1
+        cat = v[-1]["category"]
+        is_bill = cat in BILL_CATS
+        steps = sum(abs(b - a) > max(1, a * .03) for a, b in zip(amts, amts[1:]))
+        if not is_bill and not ((steps == 0 or (steps == 1 and len(amts) >= 3)) and spread <= .5):
+            continue  # amounts vary: regular shopping, not a subscription (one price change is fine)
+        if is_bill and spread > .6:
+            continue
+        ok = sum(f[1] <= x <= f[2] for x in gaps[-5:]) >= max(1, len(gaps[-5:]) - 1)
+        if not ok:
+            continue
+        last = v[-1]
+        nxt = add_months(last["date"], {30: 1, 91: 3, 365: 12}[f[3]]) if f[3] >= 30 else last["date"] + timedelta(days=f[3])
+        per_year = {7: 52, 14: 26, 30: 12, 91: 4, 365: 1}[f[3]]
+        status = "active" if asof <= nxt + timedelta(days=max(5, f[3] // 4)) else "may have stopped"
+        prev_amt = v[-3]["amount"] if len(v) >= 3 else v[-2]["amount"]  # catch a rise within the last 3 charges
+        ci = cancel_info(last["merchant"])
+        name = (ci or {}).get("service") or last["merchant"]
+        c = cancelled.get(key)
+        after = [t for t in v if c and t["date"] > date.fromisoformat(c)]
+        out.append({
+            "name": name, "merchant": last["merchant"], "key": key, "account": acct,
+            "type": "autopay bill" if is_bill else "subscription", "category": cat,
+            "amount": last["amount"], "frequency": f[0], "per_year": r2(last["amount"] * per_year),
+            "last_charged": str(last["date"]), "next_expected": str(nxt), "status": status,
+            "times_charged": len(v), "since": str(v[0]["date"]),
+            "price_change": r2(last["amount"] - prev_amt) if abs(last["amount"] - prev_amt) >= max(1, prev_amt * .03) and not is_bill else None,
+            "cancel": ci,
+            "cancelled_on": c, "charged_after_cancel": [{"date": str(t["date"]), "amount": t["amount"]} for t in after],
+        })
+    out.sort(key=lambda x: (x["status"] != "active", -x["per_year"]))
+    # same service billed on more than one card/account
+    seen = defaultdict(list)
+    for x in out:
+        if x["status"] == "active":
+            seen[x["key"]].append(x["account"])
+    for x in out:
+        x["also_on"] = [a for a in seen.get(x["key"], []) if a != x["account"]] or None
+    active = [x for x in out if x["status"] == "active"]
+    soon = [x for x in active if asof < date.fromisoformat(x["next_expected"]) <= asof + timedelta(days=7)]
+    by_acct = defaultdict(float)
+    for x in active:
+        by_acct[x["account"]] += x["per_year"] / 12
+    return {"active_count": len(active),
+            "per_month": r2(sum(x["per_year"] for x in active) / 12), "per_year": r2(sum(x["per_year"] for x in active)),
+            "by_account_per_month": {k: r2(v) for k, v in sorted(by_acct.items(), key=lambda kv: -kv[1])},
+            "due_next_7_days": [{"name": x["name"], "amount": x["amount"], "date": x["next_expected"], "account": x["account"]} for x in soon],
+            "price_increases": [{"name": x["name"], "change": x["price_change"], "account": x["account"]} for x in active if (x["price_change"] or 0) > 0],
+            "duplicates": list({x["key"]: {"name": x["name"], "accounts": sorted([x["account"]] + x["also_on"])}
+                                for x in active if x["also_on"]}.values()),
+            "charged_after_cancel": [{"name": x["name"], "charges": x["charged_after_cancel"], "account": x["account"]} for x in out if x["charged_after_cancel"]],
+            "items": out}
+
+
+def analyze(tx, limit, asof, report="all", cancelled=None):
     tx = [t for t in tx if t["date"] <= asof]
     rec = recurring(tx)
     mrep = month_report(tx, limit, asof, rec)
@@ -317,6 +446,8 @@ def analyze(tx, limit, asof, report="all"):
         res["savings_plan"] = plan(tx, limit, asof, rec, mrep)
     if report in ("all", "monthly-review"):
         res["last_month_review"] = monthly_review(tx, limit, asof)
+    if report in ("all", "subscriptions"):
+        res["autopays_and_subscriptions"] = subscriptions(tx, asof, cancelled)
     return res
 
 
@@ -325,7 +456,7 @@ def main():
     ap.add_argument("files", nargs="+")
     ap.add_argument("--limit", type=float, default=1500)
     ap.add_argument("--as-of", help="YYYY-MM-DD (default: latest transaction date)")
-    ap.add_argument("--report", default="all", choices=["all", "month", "week", "year", "plan", "monthly-review"])
+    ap.add_argument("--report", default="all", choices=["all", "month", "week", "year", "plan", "monthly-review", "subscriptions"])
     a = ap.parse_args()
     tx = read(a.files)
     if not tx:

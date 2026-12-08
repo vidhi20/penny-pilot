@@ -65,7 +65,8 @@ Now: demo + skill + opt-in read-only bank sync with weekly/monthly reports. Next
 - **"You can spend $X today"** and a live month ring (limit, spent, days left)
 - **Smart forecast**: bills at real amounts + variable pace → projected month-end and the date you'd cross your limit
 - **Timely, calm alerts** (50% / 80% / 100%, pace, category spikes) + optional browser notifications, with calm mode
-- **Where it's adding up**: categories vs last month, top places, recurring charges
+- **Where it's adding up**: categories vs last month, top places
+- **Autopays & subscriptions tracker**: every recurring charge with the card or account it's on, how often, next charge and yearly cost; flags price rises, services billed twice, and anything that charges you **after you cancelled**. **Cancel ↗** opens only the company's official page (no searching, no scam look-alikes)
 - **All accounts + investments** in one view: net worth, gains/losses, today's change
 - **Receipts** (photo stays on your device), with prompts for big purchases lacking one
 - **Weekly & monthly summaries** you can copy, and a **"try a cut"** savings simulator
@@ -106,7 +107,12 @@ python3 pennypilot.py connect                               # sign in on Plaid's
 python3 pennypilot.py schedule                              # weekly + monthly reports, automatically
 python3 pennypilot.py report --period year                  # anytime: year to date
 python3 pennypilot.py report --period plan                  # anytime: exact cuts to stay in your limit
+python3 pennypilot.py subscriptions                         # every autopay/subscription, by card or account
+python3 pennypilot.py cancel "Netflix"                       # opens the OFFICIAL cancel page, then watches for repeat charges
+python3 pennypilot.py privacy-check                         # proves your data and keys aren't exposed
 ```
+
+**Why it can't cancel for you:** access is read-only on purpose, so nobody (not even Penny Pilot) can move your money or sign in to your accounts. Instead it gives you the official cancel page and warns you if a cancelled service charges again, so you can dispute it with your bank.
 You need a free Plaid account ([dashboard.plaid.com](https://dashboard.plaid.com), Trial plan: real banks, up to 10 logins). Try it first with fake data: `setup --env sandbox` then `connect --sandbox-auto`.
 
 **How it stays safe**

@@ -97,6 +97,9 @@ th:first-child,td:first-child{text-align:left}
 .empty{text-align:center;padding:28px 12px;color:var(--mute)}
 body.blur .amt{filter:blur(7px);user-select:none}
 .priv li{margin:6px 0}
+a.btn{text-decoration:none;display:inline-block}
+.tour{list-style:none;margin:0;padding:0;display:grid;gap:6px}.tour label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.tour input{margin-top:4px;accent-color:var(--acc)}
+pre.cmd{background:#0f1f1d;color:#e8f0ee;border-radius:10px;padding:10px 12px;font-size:.8rem;overflow:auto;margin:8px 0}
 .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:6px;background:var(--accbg);color:var(--acc);font-weight:650}
 svg text{fill:var(--mute);font-size:11px}
 .sr{position:absolute;left:-9999px}
@@ -144,7 +147,7 @@ const TPL=[
  {cat:'Shopping',m:['Everything Store','Thread & Co','Home Goods'],p:.09,lo:14,hi:80},
  {cat:'Entertainment',m:['Cinema 9','Game Vault','Concert Tix'],p:.07,lo:12,hi:52},
  {cat:'Health',m:['Pharmacy Plus','Wellness Clinic'],p:.05,lo:10,hi:44}];
-const SUBS=[{m:'StreamFlix',cat:'Subscriptions',d:3,a:15.49},{m:'TuneBox',cat:'Subscriptions',d:8,a:11.99},{m:'CloudVault',cat:'Subscriptions',d:12,a:2.99},{m:'FitClub Gym',cat:'Subscriptions',d:1,a:29},{m:'Metro Power & Water',cat:'Utilities',d:15,a:64.2}];
+const SUBS=[{m:'Netflix',cat:'Subscriptions',d:3,a:15.49,a2:17.99,acc:'Demo Card'},{m:'Spotify',cat:'Subscriptions',d:8,a:11.99,acc:'Demo Card'},{m:'Spotify',cat:'Subscriptions',d:9,a:11.99,acc:'Demo Checking'},{m:'iCloud+',cat:'Subscriptions',d:12,a:2.99,acc:'Demo Card'},{m:'Daily News+',cat:'Subscriptions',d:14,a:9.99,acc:'Demo Card'},{m:'FitClub Gym',cat:'Subscriptions',d:1,a:29,acc:'Demo Checking'},{m:'Metro Power & Water',cat:'Utilities',d:15,a:64.2,acc:'Demo Checking'}];
 function genDemo(){
   const r=rng(20261204),out=[];let id=1;
   for(let back=2;back>=0;back--){
@@ -156,7 +159,7 @@ function genDemo(){
         let p=t.p*mult; if(back===0&&t.cat==='Dining')p*=1.5; if(back===0&&t.cat==='Groceries')p*=.95;
         if(r()<p){const amt=Math.round((t.lo+(t.hi-t.lo)*Math.pow(r(),1.4))*100)/100;
           out.push({id:id++,date,merchant:t.m[Math.floor(r()*t.m.length)],category:t.cat,amount:amt,account:r()<.8?'Demo Card':'Demo Checking',rc:amt>70&&r()<.5})}}
-      for(const s of SUBS)if(day===s.d)out.push({id:id++,date,merchant:s.m,category:s.cat,amount:s.cat==='Utilities'?Math.round(s.a*(.97+r()*.06)*100)/100:s.a,account:'Demo Checking',rc:false});
+      for(const s of SUBS)if(day===s.d)out.push({id:id++,date,merchant:s.m,category:s.cat,amount:s.cat==='Utilities'?Math.round(s.a*(.97+r()*.06)*100)/100:(back===0&&s.a2?s.a2:s.a),account:s.acc,rc:false});
       if(back===0&&day===9)out.push({id:id++,date,merchant:'Everything Store',category:'Shopping',amount:124.9,account:'Demo Card',rc:true});
     }
   }
@@ -166,26 +169,42 @@ function demoState(){return{
   txns:genDemo(),
   accounts:[{id:1,name:'Demo Checking',type:'Checking',balance:3420.55},{id:2,name:'Demo Card',type:'Credit card',balance:-812.3},{id:3,name:'Demo Savings',type:'Savings',balance:4150},{id:4,name:'Demo Retirement',type:'Retirement',balance:28640}],
   holdings:[{id:1,symbol:'USIDX',name:'US Total Market (sample)',shares:42.5,cost:8925,price:241.3,day:.4},{id:2,symbol:'INTLX',name:'International Stocks (sample)',shares:60,cost:3480,price:55.2,day:-.7},{id:3,symbol:'TECHX',name:'Tech Leaders (sample)',shares:15,cost:1800,price:168,day:1.2},{id:4,symbol:'BONDX',name:'Bond Index (sample)',shares:80,cost:3920,price:47.1,day:.1}],
-  settings:{limit:1500,goal:5000,calm:false}}}
+  settings:{limit:1500,goal:5000,calm:false},
+  cancelled:{'daily news+':ymd(new Date(realNow.getFullYear(),realNow.getMonth()-1,5))}}}
 
 /* ============ state ============ */
 const KEY='leftover.v1';
 const S={mode:'demo',demoDay:Math.min(19,dimOf(realNow)),tab:'home',blur:false,q:'',cat:'',more:40,notif:false,lastN:'',cuts:{},
   ...demoState()};
-function save(){if(S.mode!=='mine')return;try{localStorage.setItem(KEY,JSON.stringify({txns:S.txns,accounts:S.accounts,holdings:S.holdings,settings:S.settings}))}catch(e){toast('Storage is full or blocked. Export a backup from Privacy.')}}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.txns)){Object.assign(S,{mode:'mine',txns:j.txns,accounts:j.accounts||[],holdings:j.holdings||[],settings:{limit:1500,goal:5000,calm:false,...j.settings}});return true}}catch(e){}return false}
+function save(){if(S.mode!=='mine')return;try{localStorage.setItem(KEY,JSON.stringify({txns:S.txns,accounts:S.accounts,holdings:S.holdings,settings:S.settings,cancelled:S.cancelled}))}catch(e){toast('Storage is full or blocked. Export a backup from Privacy.')}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.txns)){Object.assign(S,{mode:'mine',txns:j.txns,accounts:j.accounts||[],holdings:j.holdings||[],cancelled:j.cancelled||{},settings:{limit:1500,goal:5000,calm:false,...j.settings}});return true}}catch(e){}return false}
 function toast(msg){const d=document.createElement('div');d.textContent=msg;d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;max-width:90%;font-size:.9rem';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 
 /* ============ analytics ============ */
 const asOf=()=>S.mode==='demo'?new Date(realNow.getFullYear(),realNow.getMonth(),S.demoDay):new Date(realNow.getFullYear(),realNow.getMonth(),realNow.getDate());
 function monthKey(d){return ymd(d).slice(0,7)}
-function recurring(){ // merchants seen in 2+ months with ~same amount
-  const g={};for(const t of S.txns){const k=t.merchant.toLowerCase();(g[k]=g[k]||[]).push(t)}
-  const out=[];for(const k in g){const a=g[k],months=new Set(a.map(t=>t.date.slice(0,7)));
-    if(months.size<2&&!FIXED.has(a[0].category))continue;
-    const amts=a.map(t=>t.amount),mx=Math.max(...amts),mn=Math.min(...amts);
-    if(mx-mn<=mx*.06+.01){const last=a.slice().sort((x,y)=>x.date<y.date?1:-1)[0];out.push({merchant:last.merchant,category:last.category,amount:last.amount,months:months.size})}}
+/* Official manage/cancel pages only. Never search for cancel links: scam sites copy them. */
+const CANCEL=[[/netflix/i,'https://www.netflix.com/cancelplan'],[/spotify/i,'https://www.spotify.com/account/subscription/'],[/icloud|apple\.com|apple music|apple tv/i,'https://apps.apple.com/account/subscriptions'],[/youtube/i,'https://www.youtube.com/paid_memberships'],[/hulu/i,'https://secure.hulu.com/account'],[/disney/i,'https://www.disneyplus.com/account'],[/amazon prime|prime video/i,'https://www.amazon.com/gp/primecentral'],[/adobe/i,'https://account.adobe.com/plans'],[/chatgpt|openai/i,'https://help.openai.com/en/articles/7232927-how-do-i-cancel-my-chatgpt-plus-subscription'],[/\bmax\b|hbo/i,'https://www.max.com/account'],[/linkedin/i,'https://www.linkedin.com/premium/manage/'],[/microsoft|xbox/i,'https://account.microsoft.com/services'],[/dropbox/i,'https://www.dropbox.com/account/plan'],[/duolingo/i,'https://www.duolingo.com/settings/subscription']];
+function autopays(){ // subscriptions + autopay bills, per card/account (monthly)
+  const d=asOf(),today=ymd(d),g={};
+  for(const t of S.txns){if(t.date>today)continue;const k=t.merchant.toLowerCase().split('*')[0].trim()+'|'+(t.account||'');(g[k]=g[k]||[]).push(t)}
+  const out=[];
+  for(const k in g){const a=g[k].slice().sort((x,y)=>x.date<y.date?-1:1),months=new Set(a.map(t=>t.date.slice(0,7)));
+    const bill=['Utilities','Rent','Insurance'].includes(a[0].category);
+    if(months.size<2||a.length>months.size+1)continue; // about once a month
+    const am=a.slice(-6).map(t=>t.amount),mx=Math.max(...am),mn=Math.min(...am),mean=am.reduce((x,y)=>x+y,0)/am.length;
+    let steps=0;for(let i=1;i<am.length;i++)if(Math.abs(am[i]-am[i-1])>Math.max(1,am[i-1]*.03))steps++;
+    if(bill?(mx-mn)/mean>.6:!((steps===0||(steps===1&&am.length>=3))&&(mx-mn)/mean<=.5))continue; // same price each time (one price change allowed after 3+ charges)
+    const gaps=a.slice(1).map((t,i)=>(parseD(t.date)-parseD(a[i].date))/864e5);if(gaps.some(g=>g<25||g>36))continue; // about monthly
+    const last=a.at(-1),ld=parseD(last.date),nm=new Date(ld.getFullYear(),ld.getMonth()+1,1),next=new Date(nm.getFullYear(),nm.getMonth(),Math.min(ld.getDate(),dimOf(nm)));
+    const pa=(a.length>=3?a.at(-3):a.at(-2)).amount,change=!bill&&Math.abs(last.amount-pa)>=Math.max(1,pa*.03)?last.amount-pa:0;
+    const key=k.split('|')[0],c=(S.cancelled||{})[key]||null;
+    out.push({key,merchant:last.merchant,account:last.account||'',category:last.category,amount:last.amount,type:bill?'Autopay bill':'Subscription',
+      next:ymd(next),stopped:d-next>7*864e5,change,link:(CANCEL.find(([rx])=>rx.test(last.merchant))||[])[1]||null,cancelled:c,after:c?a.filter(t=>t.date>c):[]})}
+  const acc={};for(const x of out)if(!x.stopped)(acc[x.key]=acc[x.key]||[]).push(x.account);
+  for(const x of out)x.also=(acc[x.key]||[]).filter(v=>v!==x.account);
   return out.sort((a,b)=>b.amount-a.amount)}
+function recurring(){return autopays().filter(x=>!x.stopped).map(x=>({merchant:x.merchant,category:x.category,amount:x.amount}))}
 function stats(){
   const d=asOf(),key=monthKey(d),day=d.getDate(),n=dimOf(d),today=ymd(d),lim=S.settings.limit;
   const vis=S.txns.filter(t=>t.date<=today),mon=vis.filter(t=>t.date.startsWith(key));
@@ -214,6 +233,11 @@ function alerts(st){
     A.push({l:'warn',k:'pace',t:`At this pace you'd pass your limit ${hd}`,b:`Projected month-end spend is ${money(st.projected)} (bills counted at their real amounts). Trimming about ${money(Math.max(1,Math.ceil((st.projected-st.lim)/st.daysLeft)))} a day closes the gap.`})}
   if(!calm)for(const c of Object.keys(st.cats).filter(c=>!FIXED.has(c))){const cur=st.cats[c],exp=st.prevPro[c]||0;
     if(cur>exp*1.35&&cur-exp>35&&exp>0){A.push({l:'info',k:'cat'+c,t:`${c} is running ${Math.round((cur/exp-1)*100)}% above last month`,b:`${money(cur)} so far vs about ${money(exp)} at this point last month.`});break}}
+  {const ap=autopays(),bad=ap.find(x=>x.after.length);
+   if(bad)A.push({l:'bad',k:'ac'+bad.key,t:`${esc(bad.merchant)} charged you after you cancelled`,b:`${money(bad.after.at(-1).amount,2)} on ${esc(bad.account)} (${fdate(bad.after.at(-1).date)}). Ask your card to dispute it and block the merchant. See Spending → Autopays.`});
+   if(!calm){const up=ap.find(x=>x.change>0&&!x.cancelled),dup=ap.find(x=>x.also.length&&!x.cancelled),bits=[];
+     if(up)bits.push(`${esc(up.merchant)} went up ${money(up.change,2)}`);if(dup)bits.push(`${esc(dup.merchant)} is billed on ${dup.also.length+1} accounts`);
+     if(bits.length)A.push({l:'info',k:'subs',t:'Subscriptions to check',b:bits.join(' · ')+'. See Spending → Autopays.'})}}
   if(!A.length)A.push({l:'ok',k:'ok',t:'You\'re on track',b:`Projected month-end spend ${money(st.projected)} — about ${money(Math.max(0,st.lim-st.projected))} would be left over to save.`});
   return A}
 function leftoverHistory(){
@@ -291,9 +315,29 @@ function vSpend(){
   const top=Object.entries(mer).sort((a,b)=>b[1]-a[1]).slice(0,5);
   return `<div class="grid"><div class="grid g2"><section class="card"><h2>This month by category</h2>${catRows(st)}<p class="small mute">Percent chip compares with the same point last month.</p></section>
   <section class="card"><h2>Top places</h2>${top.map(([m,v])=>`<div class="row"><div class="grow ell">${esc(m)}</div><div>${M(v)}</div></div>`).join('')||'<div class="empty">Nothing yet.</div>'}
-  <h2 style="margin-top:18px">Recurring charges</h2>${st.rec.map(r=>`<div class="row"><div class="grow ell">${esc(r.merchant)}</div><div>${M(r.amount,2)}<span class="small mute">/mo</span></div></div>`).join('')||'<div class="empty">None detected yet.</div>'}</section></div>
+</section></div>
+  ${autopayCard()}
   <section class="card"><h2>All transactions</h2><div style="display:flex;gap:8px;margin-bottom:10px"><input id="q" type="search" placeholder="Search…" value="${esc(S.q)}" aria-label="Search transactions"><select id="cf" aria-label="Filter by category" style="max-width:170px"><option value="">All categories</option>${Object.keys(CATS).map(c=>`<option ${S.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
   <div id="txlist">${txList(list)}</div></section></div>`}
+function autopayCard(){
+  const ap=autopays(),act=ap.filter(x=>!x.stopped&&!x.cancelled),mo=act.reduce((a,x)=>a+x.amount,0),d=asOf(),soon=ymd(new Date(d.getTime()+7*864e5));
+  const byAcc={};for(const x of act)byAcc[x.account]=(byAcc[x.account]||0)+x.amount;
+  const flags=[];
+  for(const x of ap.filter(x=>x.after.length))flags.push(`<div class="alert bad"><span class="ic">⚠</span><div><b>${esc(x.merchant)} charged you after you cancelled</b><span>${x.after.map(t=>money(t.amount,2)+' on '+fdate(t.date)).join(', ')} · ${esc(x.account)}. Call your card or bank to dispute it and block the merchant.</span></div></div>`);
+  for(const x of act.filter(x=>x.change>0))flags.push(`<div class="alert info"><span class="ic">↑</span><div><b>${esc(x.merchant)} raised its price by ${money(x.change,2)}</b><span>Now ${money(x.amount,2)}/month on ${esc(x.account)} (${money(x.change*12,2)} more a year).</span></div></div>`);
+  const dups=[...new Map(act.filter(x=>x.also.length).map(x=>[x.key,x])).values()];
+  for(const x of dups)flags.push(`<div class="alert warn"><span class="ic">!</span><div><b>Paying twice? ${esc(x.merchant)}</b><span>Billed on ${[x.account,...x.also].map(esc).join(' and ')}. Keep one, cancel the other.</span></div></div>`);
+  const due=act.filter(x=>x.next>ymd(d)&&x.next<=soon);
+  if(due.length)flags.push(`<div class="alert ok"><span class="ic">📅</span><div><b>Due in the next 7 days</b><span>${due.map(x=>`${esc(x.merchant)} ${money(x.amount,2)} on ${fdate(x.next)} (${esc(x.account)})`).join(' · ')}</span></div></div>`);
+  const rows=ap.map(x=>{const st=x.cancelled?`<span class="chip">cancelled ${fdate(x.cancelled)}</span>`:x.stopped?'<span class="chip">may have stopped</span>':'';
+    return `<div class="row"><span class="dot" style="background:${catColor(x.category)}"></span><div class="grow"><div class="ell"><b>${esc(x.merchant)}</b> <span class="tag">${x.type}</span> ${st}</div>
+    <div class="small mute">${esc(x.account)} · next ${fdate(x.next)} · ${money(x.amount*12)}/yr</div></div><div style="text-align:right">${M(x.amount,2)}<span class="small mute">/mo</span>
+    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:4px">${x.link?`<a class="btn sec sm" href="${x.link}" target="_blank" rel="noopener noreferrer" title="Opens the official page: ${x.link.split('/')[2]}">Cancel ↗</a>`:`<span class="small mute" title="Cancel in the app or site you signed up on, or ask your bank to block the merchant">no official link</span>`}
+    <button class="btn sec sm" data-act="${x.cancelled?'uncancel':'markcancel'}" data-key="${esc(x.key)}">${x.cancelled?'Undo':'Mark cancelled'}</button></div></div></div>`}).join('');
+  return `<section class="card"><h2>Autopays &amp; subscriptions <span class="small mute" style="font-weight:500">${act.length} active · ${M(mo,2)}/mo · ${M(mo*12)}/yr</span></h2>
+  <p class="small mute" style="margin-top:0">By card or account: ${Object.entries(byAcc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} ${money(v,2)}/mo`).join(' · ')||'none'}</p>
+  ${flags.join('')}${rows||'<div class="empty">No autopays or subscriptions detected yet.</div>'}
+  <p class="small mute" style="margin-bottom:0">🔒 <b>Cancel ↗</b> opens only the company's <b>official</b> page (check the address bar). Never use cancel links from ads, texts or search results; scam sites copy them. Penny Pilot can't cancel for you on purpose: it has read-only access, so nobody can ever use it to move your money. <b>Mark cancelled</b> and it will warn you if that service charges you again.</p></section>`}
 function txList(list){return (list.slice(0,S.more).map(t=>txRow(t,true)).join('')||'<div class="empty">No matching transactions.</div>')+(list.length>S.more?`<div style="text-align:center;margin-top:10px"><button class="btn sec sm" data-act="more">Show more</button></div>`:'')}
 
 function vMoney(){
@@ -346,10 +390,36 @@ function vIns(){
 function vSet(){
   const mine=S.mode==='mine';
   return `<div class="grid"><section class="card"><h2>Your privacy, in plain English</h2><ul class="priv" style="margin:0;padding-left:20px">
-   <li><b>No bank logins.</b> You never hand over a bank password. Import a CSV from your bank or type things in.</li>
+   <li><b>No bank logins in this demo.</b> You never hand over a bank password here. Import a CSV from your bank or type things in.</li>
    <li><b>Nothing leaves your device.</b> This page is locked by the browser (Content-Security-Policy <code>connect-src 'none'</code>) so it <i>cannot</i> upload data — there is no server, no analytics, no ads.</li>
-   <li><b>The demo is fiction.</b> Every account, merchant and balance in demo mode is invented. Nobody's real data is shown.</li>
+   <li><b>The demo is fiction.</b> Every account, balance and charge in demo mode is invented (well-known service names appear only to show real cancel links). Nobody's real data is shown.</li>
    <li><b>You own your data.</b> Export it any time, or erase it with one click.</li></ul></section>
+  <section class="card" id="linkbank"><h2>🏦 Ready for your real numbers? Link your banks privately</h2>
+   <p style="margin-top:0">This live demo uses <b>made-up data on purpose</b>, so nobody's real money is ever on display. When you want the real thing, the free <b>Penny Pilot Claude skill</b> links your banks <b>read-only</b> and runs on your own Mac, with automatic weekly alerts, monthly reports, year-to-date totals, the exact amount to cut to stay in your limit, and every autopay on each card.</p>
+   <div class="grid g2"><div><b>Why it's safe</b><ul class="priv" style="margin:6px 0 0;padding-left:20px">
+     <li>You sign in on <b>Plaid's own window</b> (the service most banking apps use). Penny Pilot never sees your bank password.</li>
+     <li><b>Read-only:</b> it can see transactions, but it <b>can't move money</b>, pay or transfer.</li>
+     <li>Keys and bank tokens are locked in your <b>macOS Keychain</b>, never in files or on GitHub.</li>
+     <li>Your data stays in a private folder on your Mac. No Penny Pilot server, no ads, no selling data.</li>
+     <li>Disconnect anytime; it revokes access at Plaid and can delete everything.</li></ul></div>
+    <div><b>Set up in about 10 minutes</b>
+     <pre class="cmd">python3 pennypilot.py setup     # your Plaid keys, hidden input
+python3 pennypilot.py connect   # sign in on Plaid's page
+python3 pennypilot.py schedule  # weekly + monthly alerts
+python3 pennypilot.py privacy-check</pre>
+     <p class="small mute" style="margin:0"><b>Check it yourself:</b> <code>privacy-check</code> proves files are owner-only, no keys or card numbers are on disk, nothing is in a git repo or cloud folder, and FileVault is on. Full guide: <a href="https://github.com/vidhi20/penny-pilot#connect-your-banks-automatically-optional-read-only-via-plaid" target="_blank" rel="noopener noreferrer">GitHub README</a>. Prefer no third party at all? Import CSVs here instead.</p></div></div></section>
+  <section class="card" id="tour"><h2>🧭 Try every feature, then tell me what you think</h2>
+   <ul class="tour">
+    <li><label><input type="checkbox"> <span><b>Today:</b> read your "You can spend $X today" number and the month ring.</span></label></li>
+    <li><label><input type="checkbox"> <span><b>Pretend today is:</b> drag the slider at the top and watch alerts appear.</span></label></li>
+    <li><label><input type="checkbox"> <span><b>Spending → Autopays:</b> spot the price rise, the subscription billed twice, and the one charging after it was cancelled. Try <b>Cancel ↗</b> and <b>Mark cancelled</b>.</span></label></li>
+    <li><label><input type="checkbox"> <span><b>Money:</b> all accounts plus investment gains and losses.</span></label></li>
+    <li><label><input type="checkbox"> <span><b>Receipts:</b> add a photo receipt (it stays on your device).</span></label></li>
+    <li><label><input type="checkbox"> <span><b>Insights:</b> copy a weekly summary and slide <b>Try a cut</b>.</span></label></li>
+    <li><label><input type="checkbox"> <span><b>Hide amounts</b> (top right) for screenshots.</span></label></li></ul>
+   <p style="margin-bottom:8px"><b>Your feedback shapes what I build next.</b> What was confusing? Would you link your bank? What feature should I add?</p>
+   <a class="btn" href="https://github.com/vidhi20/penny-pilot/issues/new?title=Feedback%3A%20&body=**What%20I%20liked%3A**%0A%0A**What%20was%20confusing%3A**%0A%0A**Would%20I%20link%20my%20bank%3F%20Why%20or%20why%20not%3A**%0A%0A**Feature%20I%20want%20next%3A**%0A%0A(Please%20don%27t%20include%20personal%20or%20financial%20details.)" target="_blank" rel="noopener noreferrer">Give feedback on GitHub ↗</a>
+   <span class="small mute">&nbsp;or reply on the LinkedIn post. Please don't share personal financial details.</span></section>
   <div class="grid g2"><section class="card"><h2>Budget settings</h2><form class="f" id="setForm"><label class="l">Monthly spending limit ($)<input name="limit" type="number" min="1" step="1" value="${S.settings.limit}"></label>
    <label class="l">Savings goal ($)<input name="goal" type="number" min="0" step="1" value="${S.settings.goal}"></label>
    <label class="l full" style="display:flex;gap:8px;align-items:center;grid-template-columns:none"><input type="checkbox" name="calm" ${S.settings.calm?'checked':''}> Calm mode: only warn me about what really matters</label><button class="btn full">Save settings</button></form>
@@ -371,7 +441,7 @@ function render(){
   $('#app').innerHTML=body;
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('');
   const d=asOf(),dn=dimOf(d);
-  $('#banner').innerHTML=S.mode==='demo'?`<div class="banner"><div class="wrap"><b>Demo · made-up data</b><span>Pretend today is</span><input type="range" id="dday" min="1" max="${dn}" value="${S.demoDay}" aria-label="Demo day of month"><b>${MON[d.getMonth()]} ${S.demoDay}</b><span class="mute small">Drag to watch alerts change.</span></div></div>`:'';
+  $('#banner').innerHTML=S.mode==='demo'?`<div class="banner"><div class="wrap"><b>Demo · made-up data</b><span>Pretend today is</span><input type="range" id="dday" min="1" max="${dn}" value="${S.demoDay}" aria-label="Demo day of month"><b>${MON[d.getMonth()]} ${S.demoDay}</b><span class="mute small">Drag to watch alerts change.</span><button class="btn sec sm" data-act="tour">Tour &amp; feedback</button></div></div>`:'';
   $('#lockTxt').textContent=S.mode==='demo'?'Demo data':'Stored on this device';
   document.body.classList.toggle('blur',S.blur);$('#blurBtn').setAttribute('aria-pressed',S.blur);$('#blurBtn').classList.toggle('on',S.blur);
   maybeNotify();
@@ -390,9 +460,11 @@ document.addEventListener('click',e=>{
   else if(a==='delacct'){S.accounts=S.accounts.filter(x=>x.id!==id);save();render()}
   else if(a==='delhold'){S.holdings=S.holdings.filter(x=>x.id!==id);save();render()}
   else if(a==='more'){S.more+=40;render()}
+  else if(a==='tour'){S.tab='set';render();const el=document.getElementById('tour');if(el)el.scrollIntoView({behavior:'smooth'})}
+  else if(a==='markcancel'||a==='uncancel'){S.cancelled=S.cancelled||{};const k=t.dataset.key;if(a==='markcancel'){S.cancelled[k]=ymd(asOf());toast('Watching it: you\'ll be warned if it charges again')}else delete S.cancelled[k];save();const y=window.scrollY;render();window.scrollTo(0,y)}
   else if(a==='notif'){if(!('Notification'in window))return toast('This browser does not support notifications.');Notification.requestPermission().then(p=>{S.notif=p==='granted';render();toast(S.notif?'Browser alerts on. They are generated on your device.':'Notifications were not allowed.')})}
   else if(a==='copy7'||a==='copy30'){const txt=summaryText(a==='copy7'?7:30,a==='copy7'?'Weekly':'Monthly');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Summary copied'),()=>toast('Copy blocked by browser'))}
-  else if(a==='startmine'){if(confirm('Clear the demo and start your own private space?')){Object.assign(S,{mode:'mine',txns:[],accounts:[],holdings:[],settings:{limit:1500,goal:5000,calm:false},tab:'home'});save();render()}}
+  else if(a==='startmine'){if(confirm('Clear the demo and start your own private space?')){Object.assign(S,{mode:'mine',txns:[],accounts:[],holdings:[],cancelled:{},settings:{limit:1500,goal:5000,calm:false},tab:'home'});save();render()}}
   else if(a==='wipe'){if(confirm('Erase all of your data from this browser? This cannot be undone.')){try{localStorage.removeItem(KEY)}catch(e){}Object.assign(S,{mode:'demo',...demoState(),tab:'home'});render();toast('All data erased')}}
   else if(a==='export'){const b=new Blob([JSON.stringify({txns:S.txns.map(({img,...r})=>r),accounts:S.accounts,holdings:S.holdings,settings:S.settings},null,2)],{type:'application/json'});const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='penny-pilot-export.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 });

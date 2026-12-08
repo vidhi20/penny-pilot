@@ -4,43 +4,34 @@ Don't add any real numbers about users or results you don't have.
 
 ## LinkedIn post
 
-💵 I set a $1,500 monthly spending limit with one goal: save the money I don't spend. The hard part wasn't discipline, it was visibility. My accounts and investments live in different apps, so I never had one answer to "am I on track?"
+💵 I set a $1,500 monthly spending limit with one goal: save the money I don't spend. The hard part wasn't discipline, it was visibility. My accounts, cards and investments live in different apps, so I never had one answer to "am I on track?"
 
-So I built Penny Pilot 💰, a private AI budget co-pilot, and approached it like a PM.
-
-🔍 Discovery: I studied Monarch, YNAB, Copilot, Rocket Money and Empower, and what users complain about: complex setup, rising prices, broken bank links, nagging alerts, and handing over bank logins.
+So I built Penny Pilot 💰, a private AI budget co-pilot, and approached it like a PM: research first, then build.
 
 🎯 What it does:
 • One number: "You can spend $X today"
-• Names the date you'd cross your limit
-• Calm alerts at 50/80/100% + category spikes
+• Names the date you'd cross your limit, and the exact amount to cut to stay inside it
+• Weekly alerts + monthly reports, year-to-date totals and where you can save
+• 🔁 Every autopay & subscription, on which card or account, with price rises, things billed twice, and anything that charges you after you cancelled
+• One-tap official cancel pages, so you never search and land on a scam site
 • Spending, receipts and investment gains/losses in one place
-• A "try a cut" slider that shows what you'd save
-• A Claude skill that turns bank CSVs into a plain-English check-in
 
-🔒 Security first: the live demo uses made-up data on purpose, so no real finances are ever on display. No bank login, no server, no analytics; the browser itself blocks any upload.
-🛡️ The Claude skill analyzes offline, never asks for logins, masks card numbers to the last 4 digits, and gives no buy/sell advice. Optional bank sync is read-only via Plaid, with keys locked in your Mac's Keychain, plus automatic weekly alerts and monthly reports.
+🧪 Try the live demo (made-up data on purpose, so no one's real money is ever shown):
+https://vidhi20.github.io/penny-pilot/
+Tap "Tour & feedback" and check off each feature.
 
-🧪 Try the demo (60 sec):
-1. Open https://vidhi20.github.io/penny-pilot/
-2. Drag "Pretend today is" to watch alerts change
-3. Open Insights → slide "Try a cut"
+🏦 Ready for your real numbers? The free Claude skill links your banks read-only and runs on your own Mac:
+• You sign in on Plaid's own window (used by most banking apps). Penny Pilot never sees your password
+• Read-only: it can't move money, pay or transfer
+• Keys are locked in your Mac's Keychain; data stays in a private folder, never on a server
+• Run "privacy-check" to verify it yourself. Disconnect and delete anytime
 
-💳 Want to use your real data?
-1. Download your statements as CSV from your bank (never share your login)
-2. Safest: download the repo and open docs/index.html on your own computer
-3. Privacy → "Start with my own data" → "Import bank CSV"
-4. Done? "Erase everything" wipes it
+📂 Code, setup guide and PM case study: https://github.com/vidhi20/penny-pilot
 
-✅ Check it yourself: open DevTools → Network and import a CSV: zero requests. Or load the page, turn off Wi-Fi, and keep using it.
-
-📂 Code, research and PM case study: https://github.com/vidhi20/penny-pilot
-
-🚀 Next: turning this into a proper website and mobile app 📱💸
-
-💬 I'd love your input:
-• What feature should I add next?
-• What made you quit your last budgeting app?
+💬 I'd love your feedback:
+• Which feature was most useful?
+• Would you link your bank? What would make you trust it more?
+• What should I build next? (A proper website and mobile app are on the way 📱)
 
 🪙 Spend smart. Save the money.
 
@@ -50,12 +41,14 @@ So I built Penny Pilot 💰, a private AI budget co-pilot, and approached it lik
 
 **0:00 — Problem (10s).** "My money is in five places. I wanted one answer: am I inside my $1,500 limit, and what can I save?"
 
-**0:10 — Today screen (20s).** Open the live link. "This says I can spend $11 more today and still finish the month inside my limit. The ring shows 71% used."
+**0:10 — Today screen (20s).** Open the live link. "This says how much I can spend today and still finish the month inside my limit. The ring shows how much of my $1,500 is used."
 
 **0:30 — Alerts (20s).** Point to the alerts. "It warns me I'd cross my limit around the 28th and that dining is running 37% above last month. It tells me the fix in dollars a day, without scolding."
 Drag the **Pretend today is** slider to the 8th: "Earlier in the month, it's calm. Later, it warns."
 
-**0:50 — Money + receipts (15s).** Money tab: "All accounts and investments in one place, with gains and losses." Receipts tab: "Photos stay on this device."
+**0:45 — Autopays (10s).** Spending → Autopays: "Every subscription and which card it's on. It caught a price rise, Spotify billed twice, and a service charging after I cancelled. Cancel opens only the official page."
+
+**0:55 — Money + receipts (10s).** Money tab: "All accounts and investments in one place, with gains and losses." Receipts tab: "Photos stay on this device."
 
 **1:05 — Insights (10s).** "A 'try a cut' slider shows what trimming dining by 20% saves per month and per year."
 

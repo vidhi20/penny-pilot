@@ -33,8 +33,11 @@ python3 scripts/pennypilot.py report --period plan      # exact cut to stay in t
 python3 scripts/pennypilot.py report --period month     # this month: % used, projection, daily ceiling, alerts
 python3 scripts/pennypilot.py report --period monthly-review   # last complete month
 python3 scripts/pennypilot.py report                    # everything
+python3 scripts/pennypilot.py subscriptions             # autopays & subscriptions: card/account, amount, next charge, official cancel link
+python3 scripts/pennypilot.py cancel "Netflix"          # opens the official cancel page; watches for charges after today
+python3 scripts/pennypilot.py privacy-check             # shows the user their data and keys are not exposed
 ```
-Map questions to periods: "how much this year / where" → `year`; "where can I save / how much to stay in my limit" → `plan`; "how am I doing" → `month` + `plan`.
+Map questions to periods: "what subscriptions/autopays do I have, on which card" → `subscriptions`; "cancel X" → `cancel` (never search the web for cancel links; only use the built-in official ones, otherwise tell the user to cancel where they signed up or ask their bank to block the merchant; you cannot cancel for them: access is read-only); "is my data safe" → `privacy-check`; "how much this year / where" → `year`; "where can I save / how much to stay in my limit" → `plan`; "how am I doing" → `month` + `plan`.
 Weekly (Mon 9:00) and monthly (1st, 9:05) reports run automatically once `pennypilot.py schedule` is installed; they are saved in `~/PennyPilot/reports/`.
 
 ### First-time setup (the user runs these in their own terminal)

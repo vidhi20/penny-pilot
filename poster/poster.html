@@ -164,7 +164,7 @@ footer{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-
     <h2><span class="n">3</span>The solution</h2>
     <p class="mute" style="margin:-6px 0 22px">One answer, not a dashboard: open it and know in 10 seconds.</p>
     <div class="shots">
-      <div class="frame" style="height:1010px"><img src="img/home.png" alt="Today screen"><span class="lbl">Today: “You can spend $11 today”</span></div>
+      <div class="frame" style="height:1010px"><img src="img/home.png" alt="Today screen"><span class="lbl">Today: what you can spend today</span></div>
       <div class="stack">
         <div class="frame" style="height:491px"><img src="img/ins.png" alt="Insights screen"><span class="lbl">Weekly &amp; monthly summaries + next steps</span></div>
         <div class="frame" style="height:491px"><img src="img/money.png" alt="Money screen"><span class="lbl">All accounts + investment gains/losses</span></div>
@@ -178,7 +178,7 @@ footer{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-
       <div class="f"><span class="i">📊</span><div><b>Where it’s adding up</b><span>Categories vs last month, top places, subscriptions</span></div></div>
       <div class="f"><span class="i">🧾</span><div><b>Receipts tied to spend</b><span>Photos stay on device; prompts for big buys</span></div></div>
       <div class="f"><span class="i">📈</span><div><b>Investments in one view</b><span>Net worth, gains/losses, no advice</span></div></div>
-      <div class="f"><span class="i">📥</span><div><b>Any bank via CSV</b><span>Auto-detects columns and sign convention</span></div></div>
+      <div class="f"><span class="i">🔁</span><div><b>Autopay &amp; subscription tracker</b><span>Which card, next charge, price rises; official cancel links</span></div></div>
     </div>
   </section>
 </div>
@@ -189,12 +189,12 @@ footer{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-
     <h2><span class="n">4</span>How it works</h2>
     <div class="arch">
       <div class="row3">
-        <div class="box src"><h4>Your files</h4>Bank &amp; card CSVs<br>Receipt photos<br>Holdings</div>
+        <div class="box src"><h4>Your banks</h4>Read-only via Plaid (Keychain), or CSV exports<br>Receipts · Holdings</div>
         <div class="arr">→</div>
         <div class="box dev"><h4>In your browser only</h4>
           <ol><li>Parse &amp; auto-detect columns</li><li>Categorize by keyword</li><li>Detect recurring bills</li><li>Forecast month-end</li><li>Alerts &amp; savings tips</li></ol></div>
       </div>
-      <div class="wall"><span class="x">⛔</span><span>Content-Security-Policy <code>connect-src 'none'</code>: the browser itself blocks any upload. No server, no analytics, no bank login.</span></div>
+      <div class="wall"><span class="x">⛔</span><span>Web demo: Content-Security-Policy <code>connect-src 'none'</code> means the browser itself blocks any upload. No server, no analytics.</span></div>
       <div class="row3">
         <div class="box src"><h4>Same CSVs</h4>in a chat with Claude</div>
         <div class="arr">→</div>
@@ -224,11 +224,11 @@ footer{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-
       <li>No accounts, cookies, trackers or third-party scripts</li>
       <li>“Hide amounts” for screenshots &amp; screen sharing</li>
       <li>Static hosting: nothing to breach</li>
-      <li>Claude skill: offline, no logins, masks card numbers</li>
+      <li>Bank link is read-only; keys in macOS Keychain</li>
     </ul>
     <h3 style="margin-top:22px">Deliberately not built (v1)</h3>
     <ul class="no">
-      <li>Live bank connections: risk &amp; friction; CSV covers it</li>
+      <li>Bank logins in the web demo: the skill links banks read-only instead</li>
       <li>Investment advice: regulatory risk; tracking only</li>
     </ul>
   </section>
@@ -258,9 +258,9 @@ footer{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-
       <div class="m"><div class="v">2 of 3</div><div class="d">months under limit (median)</div></div>
     </div>
     <div class="road" style="margin-top:14px">
-      <div><b>Now</b>Web demo + Claude skill</div>
+      <div><b>Now</b>Web demo, Claude skill, read-only bank sync</div>
       <div><b>Next</b>On-device receipt OCR, installable app</div>
-      <div><b>Later</b>Encrypted sync, opt-in bank link</div>
+      <div><b>Later</b>Website + mobile app, encrypted sync</div>
     </div>
   </section>
 
@@ -270,7 +270,7 @@ footer{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-
       <li>Scan the code to open the live demo</li>
       <li>Drag <b>“Pretend today is”</b> to watch alerts change</li>
       <li>Open <b>Insights</b> and slide “Try a cut”</li>
-      <li>Import your own CSV: it stays on your device</li>
+      <li>Tap <b>Tour &amp; feedback</b> and tell me what to build next</li>
     </ol>
     <div class="qrs">
       <div class="qr"><img src="img/qr-demo.svg" alt="QR code for live demo"><b>Live demo</b><span>vidhi20.github.io/penny-pilot</span></div>

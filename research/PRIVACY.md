@@ -3,7 +3,7 @@
 Goal: anyone can open the live demo link and see nothing about the author or any real person, and real users never have to trust a server.
 
 ## How the live demo protects the author
-1. **100% synthetic data.** Accounts, merchants, balances and holdings are generated in code (seeded random). Merchant names are invented; tickers are fictional.
+1. **100% synthetic data.** Accounts, merchants, balances and holdings are generated in code (seeded random). Merchant names are invented except a few well-known subscription services (used to demo official cancel links); tickers are fictional.
 2. **No personal info in the repo.** No real name, email, bank, or statement. Commit with a project identity or GitHub's `noreply` email (`ID+username@users.noreply.github.com`) and turn on *Keep my email address private* in GitHub settings.
 3. **Static site.** No server, database, API keys, analytics, cookies, or third-party scripts/fonts. Nothing to leak or to breach.
 4. **Browser-enforced no-upload.** `index.html` ships a Content-Security-Policy with `connect-src 'none'`; `default-src 'none'` blocks all other loads. A bug can't exfiltrate data.

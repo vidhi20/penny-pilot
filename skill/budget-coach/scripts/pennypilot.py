@@ -5,7 +5,10 @@ Python 3 standard library only. macOS (uses the Keychain, launchd and notificati
   setup        save your Plaid keys in the macOS Keychain (typed by you, never shown)
   connect      open Plaid's sign-in page in your browser and link a bank (read-only)
   sync         fetch new transactions from every linked bank
-  report       answer "how am I doing?" (month, week, year, plan, monthly-review or all)
+  report       answer "how am I doing?" (month, week, year, plan, monthly-review, subscriptions or all)
+  subscriptions  every autopay and subscription: which card/account, amount, how often, next charge
+  cancel       open the OFFICIAL cancel page for one and watch for charges after you cancel
+  privacy-check  confirm your data and keys are not exposed
   weekly       sync + weekly alert (notification + saved report)
   monthly      sync + last month's report + year to date (notification + saved report)
   schedule     install/remove the automatic weekly (Mon 9am) and monthly (1st, 9am) runs
@@ -338,7 +341,7 @@ def run_analysis(report="all", as_of=None):
     if not tx:
         sys.exit("No spending found in " + str(DATA))
     asof = date.fromisoformat(as_of) if as_of else min(date.today(), max(t["date"] for t in tx))
-    return A.analyze(tx, float(cfg.get("limit", 1500)), asof, report), cfg
+    return A.analyze(tx, float(cfg.get("limit", 1500)), asof, report, cfg.get("cancelled", {})), cfg
 
 
 def cmd_report(a):
@@ -365,9 +368,33 @@ def weekly_text(r):
     lines += ["", "## Where it went this week"] + [f"- {c['category']}: {money(c['spent'])}" for c in w["top_categories"]]
     if w["biggest"]:
         lines.append(f"- Biggest purchase: {w['biggest']['merchant']} {money(w['biggest']['amount'])}")
+    lines += subs_lines(r["autopays_and_subscriptions"], full=False)
     short = (f"Week {money(w['spent'])} · Month {r['percent_used']}% of {money(r['limit'])} · "
              + (f"Cut {money(p['per_day'])}/day to stay in limit" if not p["on_track"] else f"On track, ~{money(p['projected_leftover'])} to save"))
+    ca = r["autopays_and_subscriptions"]["charged_after_cancel"]
+    if ca:
+        short = f"⚠ {ca[0]['name']} charged after you cancelled · " + short
     return "\n".join(lines) + "\n", short
+
+
+def subs_lines(sb, full):
+    L = ["", f"## Autopays & subscriptions: {sb['active_count']} active, {money(sb['per_month'])}/month ({money(sb['per_year'])}/year)"]
+    for x in sb["charged_after_cancel"]:
+        L.append(f"- ⚠ **{x['name']}** charged {', '.join(money(c['amount']) + ' on ' + c['date'] for c in x['charges'])} on {x['account']} "
+                 "after you cancelled. Call your bank/card to dispute it and block the merchant.")
+    for x in sb["due_next_7_days"]:
+        L.append(f"- Due {x['date']}: {x['name']} {money(x['amount'])} on {x['account']}")
+    for x in sb["price_increases"]:
+        L.append(f"- Price went up: {x['name']} +${x['change']:.2f} on {x['account']}")
+    for x in sb["duplicates"]:
+        L.append(f"- Paying twice? {x['name']} is billed on {' and '.join(x['accounts'])}")
+    if full:
+        L += ["", "| Service | Card / account | Amount | How often | Next charge | Per year | Cancel |", "|---|---|---|---|---|---|---|"]
+        for x in sb["items"]:
+            link = f"[official page]({x['cancel']['url']})" if x["cancel"] else "in the app/site you signed up on"
+            st = "" if x["status"] == "active" else " (may have stopped)"
+            L.append(f"| {x['name']}{st} | {x['account']} | ${x['amount']:,.2f} | {x['frequency']} | {x['next_expected']} | {money(x['per_year'])} | {link} |")
+    return L
 
 
 def monthly_text(r):
@@ -392,6 +419,7 @@ def monthly_text(r):
     if pl.get("recurring_charges"):
         rc = pl["recurring_charges"]
         lines.append(f"- Recurring charges: {rc['count']} totalling {money(rc['per_month'])}/month. {rc['tip']}")
+    lines += subs_lines(r["autopays_and_subscriptions"], full=True)
     short = f"{m['month']}: {money(m['spent'])} spent, {m['result']}"
     return "\n".join(lines) + "\n", short
 
@@ -432,6 +460,89 @@ def cmd_monthly(a):
         print(md)
     notify("Penny Pilot monthly", short)
     print(f"Saved {p}")
+
+
+def cmd_subscriptions(a):
+    r, _ = run_analysis("subscriptions", a.as_of)
+    sb = r["autopays_and_subscriptions"]
+    if a.json:
+        return print(json.dumps(sb, indent=2, ensure_ascii=False))
+    print("\n".join(subs_lines(sb, full=True)).strip())
+    print("\nTo cancel one:  python3 pennypilot.py cancel \"<service>\"")
+
+
+def cmd_cancel(a):
+    cfg = load_cfg()
+    r, _ = run_analysis("subscriptions")
+    items = [x for x in r["autopays_and_subscriptions"]["items"]
+             if a.name.lower() in x["name"].lower() or a.name.lower() in x["merchant"].lower()]
+    if not items:
+        sys.exit(f"No autopay or subscription matching '{a.name}'. See: python3 pennypilot.py subscriptions")
+    x = items[0]
+    cfg.setdefault("cancelled", {})
+    if a.undo:
+        cfg["cancelled"].pop(x["key"], None)
+        save_cfg(cfg)
+        return print(f"Stopped watching {x['name']}.")
+    print(f"{x['name']}: {money(x['amount'])} {x['frequency']} on {x['account']}, next charge around {x['next_expected']} "
+          f"({money(x['per_year'])}/year).")
+    if x["cancel"]:
+        url = x["cancel"]["url"]
+        dom = url.split("/")[2]
+        print(f"Official page: {url}\nBefore you sign in, check the address bar says {dom}. Never use links from ads, texts or search results.")
+        if not a.no_open:
+            webbrowser.open(url)
+    else:
+        print("No official link on file for this one. Cancel in the app or website you signed up on (search your email for its receipt),\n"
+              "or ask your bank/card to stop it: most card apps can block a merchant or give you a new card number.")
+    if x.get("also_on"):
+        print("Also billed on: " + ", ".join(x["also_on"]) + ". Cancel that one too.")
+    cfg["cancelled"][x["key"]] = str(date.today())
+    save_cfg(cfg)
+    print(f"Watching it from today: if {x['name']} charges again, your weekly alert will flag it so you can dispute it.")
+
+
+def cmd_privacy_check(a):
+    ok, warn = "  ✅", "  ⚠️ "
+    out = []
+    def mode(p):
+        return oct(p.stat().st_mode & 0o777)
+    if HOME.exists():
+        out.append((ok if mode(HOME) == "0o700" else warn) + f" {HOME} is private to you ({mode(HOME)})")
+        bad = [p for p in HOME.rglob("*") if p.is_file() and "app" not in p.parts and p.stat().st_mode & 0o077]
+        out.append((warn + f" {len(bad)} files readable by other users") if bad else (ok + " every data/report file is owner-only (600)"))
+        hits = []
+        for p in HOME.rglob("*"):
+            if p.is_file() and p.suffix in (".json", ".csv", ".md", ".log"):
+                t = p.read_text(errors="ignore")
+                if re.search(r"access-(sandbox|production)-[0-9a-f-]{8,}|\bsecret\b\s*[:=]|\b\d{13,19}\b", t):
+                    hits.append(p.name)
+        out.append((warn + " possible secret or full card number in: " + ", ".join(hits)) if hits else (ok + " no Plaid tokens, keys or full card numbers stored in files"))
+        synced = any(s in str(HOME.resolve()) for s in ("Mobile Documents", "/Documents/", "/Desktop/", "Dropbox", "Google Drive", "OneDrive"))
+        out.append((warn + " data folder is inside a cloud-synced folder") if synced else (ok + " data folder is not in iCloud Drive, Dropbox, Google Drive or OneDrive"))
+        r = subprocess.run(["git", "-C", str(HOME), "rev-parse", "--is-inside-work-tree"], capture_output=True, text=True)
+        out.append((warn + " data folder is inside a git repository") if r.stdout.strip() == "true" else (ok + " data folder is not inside any git repository (can't be pushed to GitHub)"))
+    else:
+        out.append(ok + f" no data stored yet ({HOME} does not exist)")
+    cfg = load_cfg()
+    out.append((ok if kc_get("client_id") else "  ·  ") + " Plaid keys: " + ("in macOS Keychain" if kc_get("client_id") else "not set up yet"))
+    toks = [it["institution"] for it in cfg["items"] if kc_get("item-" + it["item_id"])]
+    if cfg["items"]:
+        out.append(ok + f" bank tokens in Keychain only: {', '.join(toks)}")
+    out.append(ok + " access is read-only: the only Plaid product requested is 'transactions' (no payments, no transfers)")
+    fv = subprocess.run(["fdesetup", "status"], capture_output=True, text=True).stdout
+    out.append((ok + " FileVault disk encryption is ON") if "On" in fv else (warn + " FileVault is OFF: turn it on in System Settings → Privacy & Security so a lost Mac can't be read"))
+    repo = Path(__file__).resolve().parents[3]
+    r = subprocess.run(["git", "-C", str(repo), "ls-files"], capture_output=True, text=True)
+    if r.returncode == 0:
+        risky = [f for f in r.stdout.split() if re.search(r"\.(csv|json)$", f) and "sample" not in f]
+        out.append((warn + " repo tracks data-like files: " + ", ".join(risky)) if risky else (ok + " the GitHub repo contains no personal data files (only synthetic samples)"))
+    print("Penny Pilot privacy check\n" + "\n".join(out))
+    print("\nWho can see what:\n"
+          "  • Your Mac: everything, protected by your login, Keychain and FileVault.\n"
+          "  • Plaid and your bank: your transactions (that's how sync works). Disconnect anytime: disconnect \"Bank\" --delete-data\n"
+          "  • Claude: only what you ask about in chat (e.g. a report you request). Scheduled reports never leave your Mac.\n"
+          "  • GitHub / the public demo: nothing of yours. The demo uses made-up data.")
 
 
 PLIST = """<?xml version="1.0" encoding="UTF-8"?>
@@ -516,13 +627,17 @@ def main():
     s.add_argument("--sandbox-auto", action="store_true"); s.set_defaults(f=cmd_connect)
     sp.add_parser("sync").set_defaults(f=cmd_sync)
     s = sp.add_parser("report"); s.add_argument("--period", default="all",
-                                                choices=["all", "month", "week", "year", "plan", "monthly-review"])
+                                                choices=["all", "month", "week", "year", "plan", "monthly-review", "subscriptions"])
     s.add_argument("--as-of"); s.set_defaults(f=cmd_report)
     for name, fn in (("weekly", cmd_weekly), ("monthly", cmd_monthly)):
         s = sp.add_parser(name); s.add_argument("--quiet", action="store_true"); s.add_argument("--no-sync", action="store_true")
         s.add_argument("--as-of"); s.set_defaults(f=fn)
     s = sp.add_parser("schedule"); s.add_argument("--remove", action="store_true"); s.set_defaults(f=cmd_schedule)
     sp.add_parser("status").set_defaults(f=cmd_status)
+    s = sp.add_parser("subscriptions"); s.add_argument("--json", action="store_true"); s.add_argument("--as-of"); s.set_defaults(f=cmd_subscriptions)
+    s = sp.add_parser("cancel"); s.add_argument("name"); s.add_argument("--undo", action="store_true")
+    s.add_argument("--no-open", action="store_true"); s.set_defaults(f=cmd_cancel)
+    sp.add_parser("privacy-check").set_defaults(f=cmd_privacy_check)
     s = sp.add_parser("disconnect"); s.add_argument("bank", help="bank name or item id")
     s.add_argument("--delete-data", action="store_true"); s.set_defaults(f=cmd_disconnect)
     a = ap.parse_args()
