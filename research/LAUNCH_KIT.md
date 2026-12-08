@@ -4,31 +4,36 @@ Don't add any real numbers about users or results you don't have.
 
 ## LinkedIn post
 
-I set myself a $1,500 monthly spending limit and a simple goal: save whatever I don't spend.
+I set myself a $1,500 monthly spending limit with one goal: save the money I don't spend.
 
-The hard part wasn't the discipline. It was seeing everything. Checking accounts, a credit card, and investments in separate apps meant I never had one clear answer to "am I on track?"
+The hard part wasn't discipline. It was visibility. My checking, credit card, savings and investments live in different apps, so I never had one clear answer to "am I on track?"
 
-So I did a PM's first step: I researched what's out there before building. Common complaints about budgeting apps include rising subscription prices, complicated setup, broken bank connections, nagging alerts, and not wanting to hand over bank logins to a third party. Investing is often tracked somewhere else entirely.
+So I built Penny Pilot ✈️, a private AI budget co-pilot, and approached it like a product manager.
 
-That shaped what I built. Penny Pilot is a private budgeting co-pilot:
+🔍 Discovery first: I studied Monarch, YNAB, Copilot, Rocket Money and Empower, and what users complain about: complex setup, rising prices, broken bank links, nagging alerts, and handing over bank logins.
 
+🎯 What makes it different:
 • One number: "You can spend $X today"
 • A forecast that names the date you'd cross your limit
-• Calm alerts at 50% / 80% / 100% (and a calm mode)
-• Spending, receipts, and investments in one place
-• A "try a cut" slider that shows what you'd save
+• Calm alerts at 50% / 80% / 100%, plus category spikes
+• Spending, receipts and investment gains/losses in one place
+• A "try a cut" slider that shows what you'd save per month and year
 • A Claude skill that turns your bank CSVs into a plain-English check-in
 
-On privacy: no bank login, no server, no analytics. The page is locked so the browser itself blocks any upload. The demo runs only on made-up data.
+🔒 Privacy by design: no bank login, no server, no analytics. The browser itself blocks any upload, and the demo runs on made-up data.
 
-Things I deliberately didn't build: live bank connections and investment recommendations. They add risk and friction and aren't the job to be done.
+🧪 Try it in 60 seconds:
+1. Open the live demo: https://vidhi20.github.io/penny-pilot/
+2. Drag "Pretend today is" to watch the alerts change
+3. Open Insights and slide "Try a cut"
+4. Want real numbers? Import a bank CSV. It never leaves your device.
 
-Try it (drag the date slider to watch alerts change): https://vidhi20.github.io/penny-pilot/
-Code, research and PM write-up: https://github.com/vidhi20/penny-pilot
+📂 Code, market research and the full PM case study: https://github.com/vidhi20/penny-pilot
 
-I'd love feedback from anyone who's tried to stick to a budget. What made you quit your last app?
+💬 I'd love your feedback:
+What made you quit your last budgeting app? And what would make you trust one like this? Drop a comment. I read every one.
 
-#ProductManagement #AI #Fintech #Privacy #BuildInPublic
+#ProductManagement #AI #Fintech #Privacy #BuildInPublic #PersonalFinance
 
 ## 90-second demo script
 
