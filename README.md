@@ -1,8 +1,12 @@
-# Penny Pilot ✈️ — spend less than your limit, keep the rest
+# Penny Pilot ✈️ — spend less than your limit, save the money
 
 A private, local-first budget coach: one place for spending, receipts and investments, with timely heads-ups when you near your monthly limit and plain-English tips to save what you don't spend.
 
 **Live demo:** [https://vidhi20.github.io/penny-pilot/](https://vidhi20.github.io/penny-pilot/) (uses 100% made-up data)
+
+**Poster:** [PNG](poster/penny-pilot-poster.png) · [print PDF, 36×24 in](poster/penny-pilot-poster.pdf)
+
+![Penny Pilot poster](poster/penny-pilot-poster.png)
 
 ## The problem
 Money is spread across bank, card and investment accounts, so it's slow to see where it's going, which categories are growing, and whether you'll stay under a limit (say $1,500/month) and have something left to save.
@@ -54,6 +58,7 @@ Now: demo + skill. Next: receipt OCR on-device, PWA with local notifications, le
 | [`docs/`](docs/index.html) | The live demo: a single-file web app (no build, no dependencies) |
 | [`skill/budget-coach/`](skill/budget-coach/SKILL.md) | A Claude skill + offline analyzer that gives the same coaching from your own CSV exports |
 | [`research/MARKET_RESEARCH.md`](research/MARKET_RESEARCH.md) | Competitors, customer complaints, and what makes Penny Pilot different |
+| [`poster/`](poster/poster.html) | Capstone poster (HTML source, PNG, PDF) and a tiny QR generator |
 | [`research/PRIVACY.md`](research/PRIVACY.md) | How the demo keeps everyone's data private |
 
 ## Features
