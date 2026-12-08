@@ -1,4 +1,4 @@
-# Penny Pilot ✈️ — spend less than your limit, save the money
+# 💰 Penny Pilot — spend less than your limit, save the money 💵
 
 A private, local-first budget coach: one place for spending, receipts and investments, with timely heads-ups when you near your monthly limit and plain-English tips to save what you don't spend.
 

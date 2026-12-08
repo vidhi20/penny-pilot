@@ -4,9 +4,9 @@ Don't add any real numbers about users or results you don't have.
 
 ## LinkedIn post
 
-I set a $1,500 monthly spending limit with one goal: save the money I don't spend. The hard part wasn't discipline, it was visibility. My accounts and investments live in different apps, so I never had one answer to "am I on track?"
+💵 I set a $1,500 monthly spending limit with one goal: save the money I don't spend. The hard part wasn't discipline, it was visibility. My accounts and investments live in different apps, so I never had one answer to "am I on track?"
 
-So I built Penny Pilot ✈️, a private AI budget co-pilot, and approached it like a PM.
+So I built Penny Pilot 💰, a private AI budget co-pilot, and approached it like a PM.
 
 🔍 Discovery: I studied Monarch, YNAB, Copilot, Rocket Money and Empower, and what users complain about: complex setup, rising prices, broken bank links, nagging alerts, and handing over bank logins.
 
@@ -36,13 +36,15 @@ So I built Penny Pilot ✈️, a private AI budget co-pilot, and approached it l
 
 📂 Code, research and PM case study: https://github.com/vidhi20/penny-pilot
 
-🚀 Next: turning this into a proper website and mobile app.
+🚀 Next: turning this into a proper website and mobile app 📱💸
 
 💬 I'd love your input:
 • What feature should I add next?
 • What made you quit your last budgeting app?
 
-#ProductManagement #AI #Fintech #Privacy #BuildInPublic
+🪙 Spend smart. Save the money.
+
+#ProductManagement #AI #Fintech #Privacy #BuildInPublic #PersonalFinance
 
 ## 90-second demo script
 
