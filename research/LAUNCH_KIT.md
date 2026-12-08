@@ -1,6 +1,6 @@
 # Launch kit
 
-Replace `[LIVE LINK]` and `[REPO LINK]` after publishing. Don't add any real numbers about users or results you don't have.
+Don't add any real numbers about users or results you don't have.
 
 ## LinkedIn post
 
@@ -23,8 +23,8 @@ On privacy: no bank login, no server, no analytics. The page is locked so the br
 
 Things I deliberately didn't build: live bank connections and investment recommendations. They add risk and friction and aren't the job to be done.
 
-Try it (drag the date slider to watch alerts change): [LIVE LINK]
-Code, research and PM write-up: [REPO LINK]
+Try it (drag the date slider to watch alerts change): https://vidhi20.github.io/leftover-budget-coach/
+Code, research and PM write-up: https://github.com/vidhi20/leftover-budget-coach
 
 I'd love feedback from anyone who's tried to stick to a budget. What made you quit your last app?
 

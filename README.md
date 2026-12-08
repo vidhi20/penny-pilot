@@ -2,7 +2,7 @@
 
 A private, local-first budget coach: one place for spending, receipts and investments, with timely heads-ups when you near your monthly limit and plain-English tips to save what you don't spend.
 
-**Live demo:** _add your GitHub Pages link here after publishing_ (uses 100% made-up data)
+**Live demo:** [https://vidhi20.github.io/leftover-budget-coach/](https://vidhi20.github.io/leftover-budget-coach/) (uses 100% made-up data)
 
 ## The problem
 Money is spread across bank, card and investment accounts, so it's slow to see where it's going, which categories are growing, and whether you'll stay under a limit (say $1,500/month) and have something left to save.
