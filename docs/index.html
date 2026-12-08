@@ -395,7 +395,7 @@ function vSet(){
    <li><b>The demo is fiction.</b> Every account, balance and charge in demo mode is invented (well-known service names appear only to show real cancel links). Nobody's real data is shown.</li>
    <li><b>You own your data.</b> Export it any time, or erase it with one click.</li></ul></section>
   <section class="card" id="linkbank"><h2>🏦 Ready for your real numbers? Link your banks privately</h2>
-   <p style="margin-top:0">This live demo uses <b>made-up data on purpose</b>, so nobody's real money is ever on display. When you want the real thing, the free <b>Penny Pilot Claude skill</b> links your banks <b>read-only</b> and runs on your own Mac, with automatic weekly alerts, monthly reports, year-to-date totals, the exact amount to cut to stay in your limit, and every autopay on each card.</p>
+   <p style="margin-top:0">This live demo uses <b>only fake data, on purpose, for security</b>: no real bank account is ever connected here, and nobody's real money is ever on display. To see <b>your own</b> numbers, you link your banks to the skill on your own computer. When you want the real thing, the free <b>Penny Pilot Claude skill</b> links your banks <b>read-only</b> and runs on your own Mac, with automatic weekly alerts, monthly reports, year-to-date totals, the exact amount to cut to stay in your limit, and every autopay on each card.</p>
    <div class="grid g2"><div><b>Why it's safe</b><ul class="priv" style="margin:6px 0 0;padding-left:20px">
      <li>You sign in on <b>Plaid's own window</b> (the service most banking apps use). Penny Pilot never sees your bank password.</li>
      <li><b>Read-only:</b> it can see transactions, but it <b>can't move money</b>, pay or transfer.</li>
@@ -441,7 +441,7 @@ function render(){
   $('#app').innerHTML=body;
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${S.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('');
   const d=asOf(),dn=dimOf(d);
-  $('#banner').innerHTML=S.mode==='demo'?`<div class="banner"><div class="wrap"><b>Demo · made-up data</b><span>Pretend today is</span><input type="range" id="dday" min="1" max="${dn}" value="${S.demoDay}" aria-label="Demo day of month"><b>${MON[d.getMonth()]} ${S.demoDay}</b><span class="mute small">Drag to watch alerts change.</span><button class="btn sec sm" data-act="tour">Tour &amp; feedback</button></div></div>`:'';
+  $('#banner').innerHTML=S.mode==='demo'?`<div class="banner"><div class="wrap"><b>Demo · fake data only, never real bank data</b><span>Pretend today is</span><input type="range" id="dday" min="1" max="${dn}" value="${S.demoDay}" aria-label="Demo day of month"><b>${MON[d.getMonth()]} ${S.demoDay}</b><span class="mute small">Drag to watch alerts change.</span><button class="btn sec sm" data-act="tour">Tour &amp; feedback</button><button class="btn sec sm" data-act="linkbank">Use my real data</button></div></div>`:'';
   $('#lockTxt').textContent=S.mode==='demo'?'Demo data':'Stored on this device';
   document.body.classList.toggle('blur',S.blur);$('#blurBtn').setAttribute('aria-pressed',S.blur);$('#blurBtn').classList.toggle('on',S.blur);
   maybeNotify();
@@ -460,6 +460,7 @@ document.addEventListener('click',e=>{
   else if(a==='delacct'){S.accounts=S.accounts.filter(x=>x.id!==id);save();render()}
   else if(a==='delhold'){S.holdings=S.holdings.filter(x=>x.id!==id);save();render()}
   else if(a==='more'){S.more+=40;render()}
+  else if(a==='linkbank'){S.tab='set';render();const el=document.getElementById('linkbank');if(el)el.scrollIntoView({behavior:'smooth'})}
   else if(a==='tour'){S.tab='set';render();const el=document.getElementById('tour');if(el)el.scrollIntoView({behavior:'smooth'})}
   else if(a==='markcancel'||a==='uncancel'){S.cancelled=S.cancelled||{};const k=t.dataset.key;if(a==='markcancel'){S.cancelled[k]=ymd(asOf());toast('Watching it: you\'ll be warned if it charges again')}else delete S.cancelled[k];save();const y=window.scrollY;render();window.scrollTo(0,y)}
   else if(a==='notif'){if(!('Notification'in window))return toast('This browser does not support notifications.');Notification.requestPermission().then(p=>{S.notif=p==='granted';render();toast(S.notif?'Browser alerts on. They are generated on your device.':'Notifications were not allowed.')})}

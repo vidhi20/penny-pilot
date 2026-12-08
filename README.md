@@ -2,7 +2,9 @@
 
 A private, local-first budget coach: one place for spending, receipts and investments, with timely heads-ups when you near your monthly limit and plain-English tips to save what you don't spend.
 
-**Live demo:** [https://vidhi20.github.io/penny-pilot/](https://vidhi20.github.io/penny-pilot/) (uses 100% made-up data)
+**Live demo:** [https://vidhi20.github.io/penny-pilot/](https://vidhi20.github.io/penny-pilot/) (fake data only)
+
+> 🔒 **Demo vs. your own data.** For security, the live demo uses **only fake data**. No real bank account is ever connected to it, including the author's. To use Penny Pilot on **your own** money, run the Claude skill on your own computer and link your banks read-only. Each person links only their own accounts, and the data stays on their machine. See [Connect your banks](#connect-your-banks-automatically-optional-read-only-via-plaid).
 
 **Poster:** [PNG](poster/penny-pilot-poster.png) · [print PDF, 36×24 in](poster/penny-pilot-poster.pdf)
 

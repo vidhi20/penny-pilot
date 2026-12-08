@@ -16,11 +16,11 @@ So I built Penny Pilot 💰, a private AI budget co-pilot, and approached it lik
 • One-tap official cancel pages, so you never search and land on a scam site
 • Spending, receipts and investment gains/losses in one place
 
-🧪 Try the live demo (made-up data on purpose, so no one's real money is ever shown):
+🧪 Try the live demo. For security it runs on fake data only; no real bank account is connected:
 https://vidhi20.github.io/penny-pilot/
 Tap "Tour & feedback" and check off each feature.
 
-🏦 Ready for your real numbers? The free Claude skill links your banks read-only and runs on your own Mac:
+🏦 Want your real numbers? Use the free Claude skill on your own Mac and link your own banks, read-only:
 • You sign in on Plaid's own window (used by most banking apps). Penny Pilot never sees your password
 • Read-only: it can't move money, pay or transfer
 • Keys are locked in your Mac's Keychain; data stays in a private folder, never on a server
